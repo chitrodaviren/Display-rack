@@ -11,7 +11,7 @@
 <div class="card"><div class="grid"><div class="field"><label>Number of shelves</label><input id="wn" type="number" min="0" max="40" value="4"></div><div class="field"><label>Shelf setup</label><select id="wm"><option value="same">Same size for all shelves</option><option value="individual">Select each shelf individually</option></select></div></div><div id="wsame" class="grid" style="margin-top:12px"><div class="field"><label>Width</label><select id="ww"><option>47</option><option>36</option></select></div><div class="field"><label>Depth</label><select id="wd"><option>6</option><option>12</option><option>15</option><option>18</option></select></div><div class="field"><label>Gauge</label><select id="wsg"><option>24</option><option>22</option><option>20</option><option>18</option></select></div></div><div id="windividual"></div></div>
 <div class="card"><h2>Other components</h2><div class="grid">
 <div class="field"><label>Bracket type</label><select id="wbt"><option value="pair14">14G Bracket</option><option value="pair12">12G Bracket</option><option value="glass">Glass Bracket 14G</option></select></div><div class="field"><label>Bracket size</label><select id="wbs"></select></div><div class="field"><label>Bracket pairs (auto)</label><input id="wbq" readonly></div>
-<div class="field"><label>Include support?</label><select id="wSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="wSupportFields" class="grid hidden" style="grid-column:1/-1"><div class="field"><label>Support length</label><select id="wsl"><option>4</option><option>3</option></select></div><div class="field"><label>Support gauge</label><select id="wsgu"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field"><label>Support quantity</label><input id="wsq" type="number" min="0" value="2"></div></div>
+<div class="field"><label>Include support?</label><select id="wSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="wSupportFields" class="grid hidden" style="grid-column:1/-1"><div class="field"><label>Support gauge</label><select id="wsgu"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field" style="grid-column:1/-1"><div id="wSupportSummary" class="note">Support lengths and quantities will automatically match the selected shelves.</div></div></div>
 <div class="field"><label>Include name plate?</label><select id="wNameEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="wNameSummaryWrap"><label>Name plates (automatic from shelf width and quantity)</label><div id="wNameSummary" class="note">Select Yes to include name plates.</div></div></div></div>
 </section>
 <section id="standing" class="hidden">
@@ -55,7 +55,14 @@ function calculate(kind){let out=[],isWall=kind==='wall';
 if(isWall){let g=$('wg').value,h=Number($('wh').value),c=D.wall.channel[g],q=n('wr')+1;add(out,'Channel '+g+'G · '+h+' ft',q,c.weight[h],c.rate*h,'Channel quantity = rack count + 1');
 let sh=$('wm').value==='same'?Array.from({length:Math.min(40,n('wn'))},()=>({w:$('ww').value,d:$('wd').value,g:$('wsg').value})):rows('windividual');sh.forEach((s,i)=>{let w=D.wall.shelves[s.w][s.d][s.g];add(out,'Shelf '+(i+1)+' · '+s.w+' × '+s.d+' inch · '+s.g+'G',1,w,w*246.5)});
 let bt=$('wbt').value,bs=Number($('wbs').value),b=D.wall.bracket[bt];add(out,(bt==='glass'?'Glass bracket 14G':'Bracket pair '+(bt==='pair14'?'14':'12')+'G')+' · '+bs+'"',sh.length,b.weight[bs],b.rate*bs,'Pairs quantity auto-matches shelf count');
-if($('wSupportEnabled').value==='yes'){let sl=Number($('wsl').value),sg=$('wsgu').value;add(out,'Support · '+sl+' ft · '+sg+'G',n('wsq'),D.wall.support.weight[sl][sg],D.wall.support.weight[sl][sg]*D.wall.support.rate)}
+if($('wSupportEnabled').value==='yes'){
+let supportGroups={};
+sh.forEach(s=>{let length=Number(s.w)===36?3:4;supportGroups[length]=(supportGroups[length]||0)+1});
+Object.entries(supportGroups).forEach(([length,qty])=>{
+let gauge=$('wsgu').value,unitWeight=D.wall.support.weight[length][gauge];
+add(out,'Support · '+length+' ft · '+gauge+'G',qty,unitWeight,unitWeight*D.wall.support.rate,'Automatically matched to shelf width and quantity');
+});
+}
 addAutomaticNamePlates(out,'w',sh);
 }else{let h=Number($('sh').value),g=$('sg').value,p=D.standing.pipe[g],pq=n('spq');add(out,'Slotted pipe '+g+'G · '+h+' ft',pq,p.weight[h],p.rate*h);
 let bs=Number($('sbs').value),bp=D.standing.bottom[bs];add(out,'Bottom pipe · '+bs+'"',pq,bp.weight,bp.rate,'Quantity linked to slotted pipes');
