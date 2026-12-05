@@ -1,0 +1,10 @@
+{
+  "name": "Royal Rack Weight & Cost Calculator",
+  "short_name": "Royal Rack",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#17191d",
+  "description": "Wall Mounted Rack and Standing Type Rack weight and cost calculator"
+}
