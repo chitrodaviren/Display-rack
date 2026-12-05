@@ -12,7 +12,7 @@
 <div class="card"><h2>Other components</h2><div class="grid">
 <div class="field"><label>Bracket type</label><select id="wbt"><option value="pair14">14G Bracket</option><option value="pair12">12G Bracket</option><option value="glass">Glass Bracket 14G</option></select></div><div class="field"><label>Bracket size</label><select id="wbs"></select></div><div class="field"><label>Bracket pairs (auto)</label><input id="wbq" readonly></div>
 <div class="field"><label>Include support?</label><select id="wSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="wSupportFields" class="grid hidden" style="grid-column:1/-1"><div class="field"><label>Support length</label><select id="wsl"><option>4</option><option>3</option></select></div><div class="field"><label>Support gauge</label><select id="wsgu"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field"><label>Support quantity</label><input id="wsq" type="number" min="0" value="2"></div></div>
-<div class="field" style="grid-column:1/-1"><label>Name plates (automatic from shelf width and quantity)</label><div id="wNameSummary" class="note">Automatically matched to selected shelves.</div></div></div></div>
+<div class="field"><label>Include name plate?</label><select id="wNameEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="wNameSummaryWrap"><label>Name plates (automatic from shelf width and quantity)</label><div id="wNameSummary" class="note">Select Yes to include name plates.</div></div></div></div>
 </section>
 <section id="standing" class="hidden">
 <div class="card"><h2>Rack configuration</h2><div class="grid">
@@ -21,7 +21,7 @@
 <div class="card"><h2>Other components</h2><div class="grid">
 <div class="field"><label>Bracket type</label><select id="sbt"><option value="12">12G Bracket</option><option value="14">14G Bracket</option><option value="glass">Glass/MDF Bracket 14G</option></select></div><div class="field"><label>Bracket size</label><select id="sbsz"></select></div><div class="field"><label>Bracket pairs (auto)</label><input id="sbqt" readonly></div>
 <div class="field"><label>Include support?</label><select id="sSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="sSupportFields" class="grid hidden" style="grid-column:1/-1"><div class="field"><label>Support length</label><select id="ssl"><option>4</option><option>3</option></select></div><div class="field"><label>Support gauge</label><select id="ssg"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field"><label>Support quantity</label><input id="ssq" type="number" min="0" value="2"></div></div>
-<div class="field" style="grid-column:1/-1"><label>Name plates (automatic from shelf width and quantity)</label><div id="sNameSummary" class="note">Automatically matched to selected shelves.</div></div></div></div>
+<div class="field"><label>Include name plate?</label><select id="sNameEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="sNameSummaryWrap"><label>Name plates (automatic from shelf width and quantity)</label><div id="sNameSummary" class="note">Select Yes to include name plates.</div></div></div></div>
 <div class="card"><h2>Back panel (optional)</h2><label><input id="sbe" type="checkbox" style="width:auto"> Include back panel</label><div id="sbf" class="grid hidden"><div class="field"><label>Gauge</label><select id="sbg"><option>22</option><option>24</option></select></div><div class="field"><label>Width (ft)</label><input id="sbw" type="number" step=".01" value="3.92"></div><div class="field"><label>Height (ft)</label><input id="sbh" type="number" step=".01" value="6"></div><div class="field"><label>Quantity</label><input id="sbpn" type="number" min="0" value="1"></div></div></div>
 </section>
 <div class="actions"><button class="primary" id="calc">Calculate Total Weight & Cost</button></div>
@@ -43,6 +43,9 @@ function fillBracket(product){let type=$(product+'bt').value,sel=$(product==='w'
 function sync(){ $('wq').value=n('wr')+1;$('wbq').value=n('wn');$('sbq').value=n('spq');$('sbqt').value=n('sn')}
 function add(out,name,qty,uw,up,detail=''){qty=Number(qty)||0;if(qty>0)out.push({name,qty,uw,weight:qty*uw,price:qty*up,detail})}
 function addAutomaticNamePlates(out,prefix,shelves){
+const enabled=$(prefix+'NameEnabled').value==='yes';
+$(prefix+'NameSummaryWrap').classList.toggle('hidden',!enabled);
+if(!enabled)return;
 let counts={3:0,4:0};shelves.forEach(s=>{let length=Number(s.w)===36?3:4;counts[length]++});
 let summary=Object.entries(counts).filter(([,qty])=>qty>0).map(([length,qty])=>qty+' × '+length+' ft').join(' · ')||'No name plates (no shelves)';
 $(prefix+'NameSummary').textContent=summary;
@@ -65,7 +68,15 @@ if($('sbe').checked){let bg=$('sbg').value,back=D.standing.back[bg],area=n('sbw'
 let tw=out.reduce((a,x)=>a+x.weight,0),tc=out.reduce((a,x)=>a+x.price,0);$('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(tw)+' kg</strong></div><div class="metric"><span>TOTAL RACK COST</span><strong>'+rs(tc)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(tw)+' kg</td><td>'+rs(tc)+'</td></tr></tfoot></table></div>'}
 $('wSupportEnabled').addEventListener('change',()=> $('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes'));
 $('sSupportEnabled').addEventListener('change',()=> $('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes'));
-$('wm').addEventListener('change',()=>{$('wsame').classList.toggle('hidden',$('wm').value!=='same');$('windividual').classList.toggle('hidden',$('wm').value!=='individual')});
+$('wNameEnabled').addEventListener('change',()=>{$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+$('sNameEnabled').addEventListener('change',()=>{$('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+function updateWallShelfMode(){const same=$('wm').value==='same';$('wsame').classList.toggle('hidden',!same);$('windividual').classList.toggle('hidden',same)}
+$('wm').addEventListener('change',updateWallShelfMode);
+updateWallShelfMode();
+$('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes');
+$('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes');
+$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');
+$('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');
 $('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync()});$('sn').addEventListener('input',()=>{shelfRows('sindividual',Math.min(40,n('sn')));sync()});
 $('wbt').addEventListener('change',()=>fillBracket('w'));$('sbt').addEventListener('change',()=>fillBracket('s'));
 $('wr').addEventListener('input',sync);$('spq').addEventListener('input',sync);$('sbe').addEventListener('change',()=>$('sbf').classList.toggle('hidden',!$('sbe').checked));
