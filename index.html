@@ -16,8 +16,8 @@
 </section>
 <section id="standing" class="hidden">
 <div class="card"><h2>Rack configuration</h2><div class="grid">
-<div class="field"><label>Slotted pipe height</label><select id="sh"><option>6</option><option>7</option><option>8</option></select></div><div class="field"><label>Slotted pipe gauge</label><select id="sg"><option value="16">16 Gauge</option><option value="14">14 Gauge</option></select></div><div class="field"><label>Slotted pipe quantity</label><input id="spq" type="number" min="0" value="4"></div><div class="field"><label>Bottom pipe size</label><select id="sbs"><option>15</option><option>18</option><option>24</option></select></div><div class="field"><label>Bottom pipe quantity (linked)</label><input id="sbq" readonly></div></div><p class="note">Bottom pipe quantity always matches slotted pipe quantity. Select the size to match the bottom shelf depth.</p></div>
-<div class="card"><h2>Shelves</h2><div class="field" style="max-width:180px"><label>Number of shelves</label><input id="sn" type="number" min="0" max="40" value="4"></div><div id="sindividual"></div></div>
+<div class="field"><label>Slotted pipe height</label><select id="sh"><option>6</option><option>7</option><option>8</option></select></div><div class="field"><label>Slotted pipe gauge</label><select id="sg"><option value="16">16 Gauge</option><option value="14">14 Gauge</option></select></div><div class="field"><label>Slotted pipe quantity</label><input id="spq" type="number" min="0" value="4"></div><div class="field"><label>Bottom pipe size (auto from bottom shelf)</label><input id="sbs" type="text" readonly value="15 inch"></div><div class="field"><label>Bottom pipe quantity (auto)</label><input id="sbq" readonly></div></div><p class="note">Bottom pipe size automatically matches the separate bottom shelf depth selection. Bottom pipe quantity always matches slotted pipe quantity.</p></div>
+<div class="card"><h2>Shelves</h2><div class="field" style="max-width:180px"><label>Total number of shelves (including bottom shelf)</label><input id="sn" type="number" min="1" max="40" value="4"></div><div id="standingBottomShelf" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 10px">Bottom Shelf · Shelf #1</h3><div class="grid"><div class="field"><label>Width</label><select id="sBottomWidth"><option>47</option><option>36</option></select></div><div class="field"><label>Depth / Bottom Shelf Size</label><select id="sBottomDepth"><option>15</option><option>18</option><option>24</option></select></div><div class="field"><label>Gauge</label><select id="sBottomGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div></div><p class="note">The bottom shelf is always counted as the first shelf. Its depth automatically sets the bottom pipe size.</p></div><div id="standingOtherShelves"><div class="grid" style="margin-top:14px"><div class="field"><label>Remaining shelf setup</label><select id="sShelfMode"><option value="same">Same size for all remaining shelves</option><option value="individual">Select each remaining shelf individually</option></select></div></div><div id="sShelfSame" class="grid" style="margin-top:12px"><div class="field"><label>Width</label><select id="sSameWidth"><option>47</option><option>36</option></select></div><div class="field"><label>Depth</label><select id="sSameDepth"><option>6</option><option>12</option><option>15</option><option>18</option></select></div><div class="field"><label>Gauge</label><select id="sSameGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div></div><div id="sindividual"></div><p id="sRemainingNote" class="note">Remaining shelves: 3. The bottom shelf is already included in the total shelf count.</p></div></div>
 <div class="card"><h2>Other components</h2><div class="grid">
 <div class="field"><label>Bracket type</label><select id="sbt"><option value="12">12G Bracket</option><option value="14">14G Bracket</option><option value="glass">Glass/MDF Bracket 14G</option></select></div><div class="field"><label>Bracket size</label><div class="note">Select the bracket size individually in each shelf row below.</div></div><div class="field"><label>Bracket pairs (auto)</label><input id="sbqt" readonly></div>
 <div class="field"><label>Include support?</label><select id="sSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="sSupportFields" class="grid hidden" style="grid-column:1/-1"><div class="field"><label>Support length</label><select id="ssl"><option>4</option><option>3</option></select></div><div class="field"><label>Support gauge</label><select id="ssg"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field"><label>Support quantity</label><input id="ssq" type="number" min="0" value="2"></div></div>
@@ -32,10 +32,11 @@ const D={
  bracket:{pair14:{rate:17,weight:{6:.32,12:.56,15:.68,18:.78}},pair12:{rate:21,weight:{6:.41,12:.7,15:.85,18:.97}},glass:{rate:17,weight:{5:.38,11:.61,14:.75,17:.87}}},
  support:{rate:217,weight:{4:{24:.55,22:.74,20:.92,18:1.15},3:{24:.41,22:.55,20:.7,18:.86}}},name:{rate:33,weight:{4:.47,3:.35}}},
  standing:{pipe:{16:{rate:125,weight:{6:3.4,7:4,8:4.6}},14:{rate:150,weight:{6:4.25,7:4.9,8:5.7}}},bottom:{15:{rate:170,weight:1},18:{rate:210,weight:1.23},24:{rate:275,weight:1.6}},
- bracket:{12:{rate:17,weight:{6:.32,12:.56,15:.68,18:.78}},14:{rate:21,weight:{6:.41,12:.7,15:.85,18:.97}},glass:{rate:17,weight:{6:.38,12:.61,15:.75,18:.87}}},
+ bracket:{12:{rate:21,weight:{6:.41,12:.7,15:.85,18:.97,24:1.76}},14:{rate:17,weight:{6:.32,12:.56,15:.68,18:.78,24:1.41}},glass:{rate:17,weight:{6:.38,12:.61,15:.75,18:.87}}},
  support:{rate:217,weight:{4:{24:.55,22:.74,20:.92,18:1.15},3:{24:.41,22:.55,20:.7,18:.86}}},name:{rate:33,weight:{4:.47,3:.35}},back:{22:{rate:130,weight:.657},24:{rate:105,weight:.492}}}
 };
-D.wall.shelves=D.standing.shelves={47:{6:{24:1.28,22:1.7,20:2.1,18:2.7},12:{24:2.15,22:2.8,20:3.5,18:4.5},15:{24:2.6,22:3.5,20:4.35,18:5.44},18:{24:3,22:4,20:5,18:6.3}},36:{6:{24:.96,22:1.3,20:1.6,18:2},12:{24:1.6,22:2.1,20:2.7,18:3.4},15:{24:1.97,22:2.63,20:3.3,18:4.11},18:{24:2.28,22:3,20:3.8,18:4.75}}};
+D.wall.shelves={47:{6:{24:1.28,22:1.7,20:2.1,18:2.7},12:{24:2.15,22:2.8,20:3.5,18:4.5},15:{24:2.6,22:3.5,20:4.35,18:5.44},18:{24:3,22:4,20:5,18:6.3}},36:{6:{24:.96,22:1.3,20:1.6,18:2},12:{24:1.6,22:2.1,20:2.7,18:3.4},15:{24:1.97,22:2.63,20:3.3,18:4.11},18:{24:2.28,22:3,20:3.8,18:4.75}}};
+D.standing.shelves={47:{6:{24:1.28,22:1.7,20:2.1,18:2.7},12:{24:2.15,22:2.8,20:3.5,18:4.5},15:{24:2.6,22:3.5,20:4.35,18:5.44},18:{24:3,22:4,20:5,18:6.3},24:{24:3.87,22:5.17,20:6.46,18:7.75}},36:{6:{24:.96,22:1.3,20:1.6,18:2},12:{24:1.6,22:2.1,20:2.7,18:3.4},15:{24:1.97,22:2.63,20:3.3,18:4.11},18:{24:2.28,22:3,20:3.8,18:4.75},24:{24:2.92,22:3.9,20:4.88,18:5.85}}};
 const $=id=>document.getElementById(id),n=id=>Math.max(0,Number($(id).value)||0),fmt=x=>(x||0).toFixed(2),rs=x=>'₹'+(x||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function shelfRows(id,count){const box=$(id),old=[...box.querySelectorAll('.shelfrow')].map(r=>[r.querySelector('.width').value,r.querySelector('.depth').value,r.querySelector('.gauge').value,r.querySelector('.bracketSize')?.value]);box.innerHTML='';for(let i=0;i<count;i++){let v=old[i]||['47','12','24',''],r=document.createElement('div');r.className='shelfrow';r.innerHTML='<b>#'+(i+1)+'</b><div class="field"><label>Width</label><select class="width"><option>47</option><option>36</option></select></div><div class="field"><label>Depth</label><select class="depth"><option>6</option><option>12</option><option>15</option><option>18</option></select></div><div class="field gauge"><label>Gauge</label><select class="gauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div><div class="field bracket"><label>Bracket size (auto)</label><input class="bracketSize" type="text" readonly aria-label="Automatically calculated bracket size"></div>';box.appendChild(r);r.querySelector('.width').value=v[0];r.querySelector('.depth').value=v[1];r.querySelector('.gauge').value=v[2];populateShelfBracketSelect(r,id)}}
 function rows(id){const product=id.startsWith('w')?'w':'s',type=$(product+'bt').value;return [...$(id).querySelectorAll('.shelfrow')].map(r=>{const d=r.querySelector('.depth').value;return {w:r.querySelector('.width').value,d,g:r.querySelector('.gauge').value,b:bracketSizeForDepth(product,type,d)}})}
@@ -44,12 +45,39 @@ function bracketSizeForDepth(product,type,depth){return product==='w'&&type==='g
 function populateShelfBracketSelect(row,id){const product=id.startsWith('w')?'w':'s',type=$(product+'bt').value,field=row.querySelector('.bracketSize'),auto=bracketSizeForDepth(product,type,row.querySelector('.depth').value);field.value=auto+' inch';}
 function updateShelfBracketControls(id){$(id).querySelectorAll('.shelfrow').forEach(r=>populateShelfBracketSelect(r,id,r.querySelector('.bracketSize').value))}
 function fillBracket(product){let type=$(product+'bt').value,sel=$(product==='w'?'wbs':'sbsz');if(sel){let sizes=product==='w'&&type==='glass'?[5,11,14,17]:[6,12,15,18];sel.innerHTML=sizes.map(x=>'<option value="'+x+'">'+x+'"</option>').join('')}if(product==='w')syncWallGlobalBracket();}
-function sync(){ $('wq').value=Math.max(1,n('wr'))+1;$('wbq').value=n('wn')*Math.max(1,n('wr'));$('sbq').value=n('spq');$('sbqt').value=n('sn')}
+function sync(){ $('wq').value=Math.max(1,n('wr'))+1;$('wbq').value=n('wn')*Math.max(1,n('wr'));$('sbq').value=n('spq');if($('sBottomDepth'))$('sbs').value=$('sBottomDepth').value+' inch';$('sbqt').value=n('sn')}
 function add(out,name,qty,uw,up,detail=''){qty=Number(qty)||0;if(qty>0)out.push({name,qty,uw,weight:qty*uw,price:qty*up,detail})}
 function getWallShelves(){
 return $('wm').value==='same'
 ?Array.from({length:Math.min(40,n('wn'))},()=>({w:$('ww').value,d:$('wd').value,g:$('wsg').value,b:bracketSizeForDepth('w',$('wbt').value,$('wd').value)}))
 :rows('windividual');
+}
+function getStandingShelves(){
+const count=Math.max(1,Math.min(40,n('sn'))),shelves=[{w:$('sBottomWidth').value,d:$('sBottomDepth').value,g:$('sBottomGauge').value,b:bracketSizeForDepth('s',$('sbt').value,$('sBottomDepth').value)}];
+const remaining=count-1;
+if(remaining<=0)return shelves;
+if($('sShelfMode').value==='same'){
+for(let i=0;i<remaining;i++){const d=$('sSameDepth').value;shelves.push({w:$('sSameWidth').value,d,g:$('sSameGauge').value,b:bracketSizeForDepth('s',$('sbt').value,d)});}
+}else shelves.push(...rows('sindividual'));
+return shelves;
+}
+function updateStandingShelfUI(){
+const total=Math.max(1,Math.min(40,n('sn'))),remaining=total-1,mode=$('sShelfMode').value;
+$('standingBottomShelf').classList.toggle('hidden',total<1);
+$('standingOtherShelves').classList.toggle('hidden',remaining===0);
+$('sShelfSame').classList.toggle('hidden',remaining===0||mode!=='same');
+$('sindividual').classList.toggle('hidden',remaining===0||mode!=='individual');
+$('sRemainingNote').textContent=remaining===0?'No additional shelves. The single shelf is the bottom shelf.':'Remaining shelves: '+remaining+'. The bottom shelf is already included in the total shelf count.';
+if(mode==='individual')shelfRows('sindividual',remaining);
+updateStandingBracketAvailability();
+sync();
+}
+function updateStandingBracketAvailability(){
+const glass=$('sbt').querySelector('option[value="glass"]'),is24=Number($('sBottomDepth').value)===24;
+glass.disabled=is24;
+if(is24&&$('sbt').value==='glass')$('sbt').value='14';
+const note=is24?'Glass/MDF brackets are not suitable for a 24-inch bottom shelf. Standard 14G or 12G brackets are available.':'Glass/MDF brackets are available for 15-inch and 18-inch bottom shelves.';
+let el=$('sGlassBracketNote');if(!el){el=document.createElement('p');el.id='sGlassBracketNote';el.className='note';$('sbt').parentElement.appendChild(el);}el.textContent=note;
 }
 function syncWallGlobalBracket(){const mode=$('wm').value;if($('wGlobalBracketSizeWrap'))$('wGlobalBracketSizeWrap').classList.toggle('hidden',mode!=='same');if(mode==='same'){$('wbs').value=bracketSizeForDepth('w',$('wbt').value,$('wd').value)+' inch';}}
 function updateWallSupportSummary(){
@@ -86,9 +114,9 @@ add(out,'Support · '+length+' ft · '+gauge+'G',qty,unitWeight,unitWeight*D.wal
 }
 addAutomaticNamePlates(out,'w',sh,rackCount);
 }else{let h=Number($('sh').value),g=$('sg').value,p=D.standing.pipe[g],pq=n('spq');add(out,'Slotted pipe '+g+'G · '+h+' ft',pq,p.weight[h],p.rate*h);
-let bs=Number($('sbs').value),bp=D.standing.bottom[bs];add(out,'Bottom pipe · '+bs+'"',pq,bp.weight,bp.rate,'Quantity linked to slotted pipes');
-let sh=rows('sindividual');sh.forEach((s,i)=>{let w=D.standing.shelves[s.w][s.d][s.g];add(out,'Shelf '+(i+1)+' · '+s.w+' × '+s.d+' inch · '+s.g+'G',1,w,w*246.5)});
-let bt=$('sbt').value,b=D.standing.bracket[bt],bracketGroups={};sh.forEach(s=>{let sz=s.b;bracketGroups[sz]=(bracketGroups[sz]||0)+1});Object.entries(bracketGroups).forEach(([size,qty])=>{let sz=Number(size);add(out,'Bracket pair '+(bt==='glass'?'Glass/MDF 14G':bt+'G')+' · '+sz+'"',qty,b.weight[sz],b.rate*sz,'Bracket size selected individually for each shelf')});
+let bs=Number($('sBottomDepth').value),bp=D.standing.bottom[bs];add(out,'Bottom pipe · '+bs+'"',pq,bp.weight,bp.rate,'Size automatically matched to the bottom shelf; quantity linked to slotted pipes');
+let sh=getStandingShelves();sh.forEach((s,i)=>{let w=D.standing.shelves[s.w][s.d][s.g];add(out,(i===0?'Bottom shelf':'Shelf '+(i+1))+' · '+s.w+' × '+s.d+' inch · '+s.g+'G',1,w,w*246.5,i===0?'Separate bottom shelf selection':'Remaining shelf configuration')});
+let bt=$('sbt').value,b=D.standing.bracket[bt],bracketGroups={};sh.forEach(s=>{let sz=s.b;bracketGroups[sz]=(bracketGroups[sz]||0)+1});Object.entries(bracketGroups).forEach(([size,qty])=>{let sz=Number(size);add(out,'Bracket pair '+(bt==='glass'?'Glass/MDF 14G':bt+'G')+' · '+sz+'"',qty,b.weight[sz],b.rate*sz,'One bracket pair per shelf; bracket size follows shelf depth')});
 if($('sSupportEnabled').value==='yes'){let sl=Number($('ssl').value),sg=$('ssg').value;add(out,'Support · '+sl+' ft · '+sg+'G',n('ssq'),D.standing.support.weight[sl][sg],D.standing.support.weight[sl][sg]*D.standing.support.rate)}
 addAutomaticNamePlates(out,'s',sh);
 if($('sbe').checked){let bg=$('sbg').value,back=D.standing.back[bg],area=n('sbw')*n('sbh');add(out,'Back panel · '+bg+'G · '+fmt(area)+' sq.ft',n('sbpn'),area*back.weight,area*back.rate)}
@@ -100,6 +128,11 @@ $('wn').addEventListener('input',updateWallSupportSummary);
 $('wm').addEventListener('change',updateWallSupportSummary);
 $('windividual').addEventListener('change',updateWallSupportSummary);
 $('sSupportEnabled').addEventListener('change',()=> $('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes'));
+$('sShelfMode').addEventListener('change',updateStandingShelfUI);
+$('sBottomDepth').addEventListener('change',()=>{updateStandingBracketAvailability();sync();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+$('sBottomWidth').addEventListener('change',()=>{$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+$('sBottomGauge').addEventListener('change',()=>{$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+['sSameWidth','sSameDepth','sSameGauge'].forEach(id=>$(id).addEventListener('change',()=>{$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}));
 $('wNameEnabled').addEventListener('change',()=>{$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('sNameEnabled').addEventListener('change',()=>{$('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 function updateWallShelfMode(){const same=$('wm').value==='same';$('wsame').classList.toggle('hidden',!same);$('windividual').classList.toggle('hidden',same)}
@@ -109,12 +142,12 @@ $('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes'
 $('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes');
 $('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');
 $('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');
-$('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync()});$('sn').addEventListener('input',()=>{shelfRows('sindividual',Math.min(40,n('sn')));sync()});
-$('wbt').addEventListener('change',()=>{fillBracket('w');updateShelfBracketControls('windividual')});$('sbt').addEventListener('change',()=>updateShelfBracketControls('sindividual'));
+$('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync()});$('sn').addEventListener('input',updateStandingShelfUI);
+$('wbt').addEventListener('change',()=>{fillBracket('w');updateShelfBracketControls('windividual')});$('sbt').addEventListener('change',()=>{updateShelfBracketControls('sindividual');updateStandingBracketAvailability();});
 $('windividual').addEventListener('change',e=>{if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'windividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});$('sindividual').addEventListener('change',e=>{if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'sindividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});
 $('wr').addEventListener('input',()=>{sync();$('runRackQty').value=Math.max(1,n('wr'));updateWallSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});$('spq').addEventListener('input',sync);$('sbe').addEventListener('change',()=>$('sbf').classList.toggle('hidden',!$('sbe').checked));
 function setRackType(type){$('rackTypeSelect').value=type;$('runRackQty').readOnly=type==='wall';if(type==='wall')$('runRackQty').value=Math.max(1,n('wr'));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===type));$('wall').classList.toggle('hidden',type!=='wall');$('standing').classList.toggle('hidden',type!=='standing');$('result').innerHTML='<p class="note">Select product details and calculate.</p>';}document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setRackType(b.dataset.tab)));$('rackTypeSelect').addEventListener('change',e=>setRackType(e.target.value));
 $('runRackQty').addEventListener('input',()=>{if($('wall').classList.contains('hidden'))$('runTotalFeet').value=fmt(n('runRackQty')*n('runRackLength'))+' ft'});$('runRackLength').addEventListener('input',()=>{const kind=$('wall').classList.contains('hidden')?'standing':'wall';const qty=kind==='wall'?Math.max(1,n('wr')):Math.max(1,n('runRackQty'));const feet=qty*n('runRackLength');$('runTotalFeet').value=fmt(feet)+' ft';$('runPricePerFoot').value='Calculate to update'});$('calc').addEventListener('click',()=>calculate($('wall').classList.contains('hidden')?'standing':'wall'));
-shelfRows('windividual',4);shelfRows('sindividual',4);syncWallGlobalBracket();$('runRackQty').value=Math.max(1,n('wr'));$('runRackQty').readOnly=true;fillBracket('w');fillBracket('s');sync();updateWallSupportSummary();
+shelfRows('windividual',4);shelfRows('sindividual',Math.max(0,n('sn')-1));syncWallGlobalBracket();$('runRackQty').value=Math.max(1,n('wr'));$('runRackQty').readOnly=true;fillBracket('w');fillBracket('s');updateStandingShelfUI();sync();updateWallSupportSummary();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
