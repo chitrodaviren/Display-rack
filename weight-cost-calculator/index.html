@@ -45,7 +45,7 @@ function bracketSizeForDepth(product,type,depth){return product==='w'&&type==='g
 function populateShelfBracketSelect(row,id){const product=id.startsWith('w')?'w':'s',type=$(product+'bt').value,field=row.querySelector('.bracketSize'),auto=bracketSizeForDepth(product,type,row.querySelector('.depth').value);field.value=auto+' inch';}
 function updateShelfBracketControls(id){$(id).querySelectorAll('.shelfrow').forEach(r=>populateShelfBracketSelect(r,id,r.querySelector('.bracketSize').value))}
 function fillBracket(product){let type=$(product+'bt').value,sel=$(product==='w'?'wbs':'sbsz');if(sel){let sizes=product==='w'&&type==='glass'?[5,11,14,17]:[6,12,15,18];sel.innerHTML=sizes.map(x=>'<option value="'+x+'">'+x+'"</option>').join('')}if(product==='w')syncWallGlobalBracket();}
-function sync(){ $('wq').value=Math.max(1,n('wr'))+1;$('wbq').value=n('wn')*Math.max(1,n('wr'));$('sbq').value=n('spq');if($('sBottomDepth'))$('sbs').value=$('sBottomDepth').value+' inch';$('sbqt').value=n('sn')}
+function sync(){ $('wq').value=Math.max(1,n('wr'))+1;$('wbq').value=n('wn')*Math.max(1,n('wr'));$('sbq').value=n('spq');if($('sBottomDepth'))$('sbs').value=$('sBottomDepth').value+' inch';$('sbqt').value=Math.max(0,n('sn')-1)}
 function add(out,name,qty,uw,up,detail=''){qty=Number(qty)||0;if(qty>0)out.push({name,qty,uw,weight:qty*uw,price:qty*up,detail})}
 function getWallShelves(){
 return $('wm').value==='same'
