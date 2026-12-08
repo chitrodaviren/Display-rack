@@ -190,11 +190,11 @@ function addWallMultiConfig(){
  const box=$('wallMultiConfigs'),index=box.children.length+1,card=document.createElement('div');
  card.className='multi-rack-card';
  card.innerHTML='<div class="multi-rack-head"><h3>Rack Configuration '+index+'</h3><button type="button" class="danger mRemove">Remove</button></div><div class="grid" style="margin-top:12px"><div class="field"><label>Rack quantity</label><input class="mQty" type="number" min="1" max="40" value="1"></div><div class="field"><label>Shelves per rack</label><input class="mShelfCount" type="number" min="0" max="40" value="4"></div><div class="field"><label>Shelf setup</label><select class="mMode"><option value="same">Same size for all shelves</option><option value="individual">Select each shelf individually</option></select></div></div><div class="multi-same grid" style="margin-top:12px"><div class="field"><label>Shelf width</label><select class="mWidth"><option>47</option><option>36</option></select></div><div class="field"><label>Shelf depth</label><select class="mDepth"><option>6</option><option>12</option><option>15</option><option>18</option></select></div><div class="field"><label>Shelf gauge</label><select class="mGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div></div><div class="multi-individual" style="margin-top:10px"></div>';
- box.appendChild(card);card.querySelector('.mRemove').addEventListener('click',()=>{if(box.children.length>1){card.remove();renumberWallMultiConfigs();}else alert('At least one rack configuration is required.');});
+ box.appendChild(card);card.querySelector('.mRemove').addEventListener('click',()=>{if(box.children.length>1){card.remove();renumberWallMultiConfigs();invalidateWallMultiResult();}else alert('At least one rack configuration is required.');});
  card.querySelector('.mMode').addEventListener('change',()=>{updateWallMultiCard(card);invalidateWallMultiResult();});
  card.querySelector('.mShelfCount').addEventListener('input',()=>{updateWallMultiCard(card);invalidateWallMultiResult();});
  card.addEventListener('change',e=>{if(e.target.matches('select,input'))invalidateWallMultiResult();});card.addEventListener('input',e=>{if(e.target.matches('input'))invalidateWallMultiResult();});
- updateWallMultiCard(card);return card;
+ updateWallMultiCard(card);invalidateWallMultiResult();return card;
 }
 function renumberWallMultiConfigs(){[...$('wallMultiConfigs').children].forEach((c,i)=>c.querySelector('h3').textContent='Rack Configuration '+(i+1));}
 function updateWallMultiComponentSummary(){
