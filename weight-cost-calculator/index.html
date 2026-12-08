@@ -193,11 +193,29 @@ function addWallMultiConfig(){
  box.appendChild(card);card.querySelector('.mRemove').addEventListener('click',()=>{if(box.children.length>1){card.remove();renumberWallMultiConfigs();}else alert('At least one rack configuration is required.');});
  card.querySelector('.mMode').addEventListener('change',()=>{updateWallMultiCard(card);invalidateWallMultiResult();});
  card.querySelector('.mShelfCount').addEventListener('input',()=>{updateWallMultiCard(card);invalidateWallMultiResult();});
- card.addEventListener('change',e=>{if(e.target.matches('select,input'))invalidateWallMultiResult();});
+ card.addEventListener('change',e=>{if(e.target.matches('select,input'))invalidateWallMultiResult();});card.addEventListener('input',e=>{if(e.target.matches('input'))invalidateWallMultiResult();});
  updateWallMultiCard(card);return card;
 }
 function renumberWallMultiConfigs(){[...$('wallMultiConfigs').children].forEach((c,i)=>c.querySelector('h3').textContent='Rack Configuration '+(i+1));}
-function invalidateWallMultiResult(){if($('wallModeSelect').value==='multiple'){$('result').innerHTML='<p class="note">Click Calculate All Racks to update the combined result.</p>';}}
+function updateWallMultiComponentSummary(){
+ if(!$('wallMultiConfigs'))return;
+ const configs=[...$('wallMultiConfigs').children].map(card=>({qty:Math.max(1,Math.min(40,Number(card.querySelector('.mQty').value)||1)),shelves:getWallMultiShelves(card)}));
+ const bracketType=$('wbt').value,bracketCounts={},supportCounts={3:0,4:0},nameCounts={3:0,4:0};
+ let totalBrackets=0,totalSupports=0,totalNames=0;
+ configs.forEach(c=>c.shelves.forEach(s=>{
+  const size=bracketSizeForDepth('w',bracketType,s.d);
+  bracketCounts[size]=(bracketCounts[size]||0)+c.qty;totalBrackets+=c.qty;
+  const len=Number(s.w)===36?3:4;
+  if($('wSupportEnabled').value==='yes'){supportCounts[len]+=c.qty;totalSupports+=c.qty;}
+  if($('wNameEnabled').value==='yes'){nameCounts[len]+=c.qty;totalNames+=c.qty;}
+ }));
+ const sizes=Object.keys(bracketCounts).sort((a,b)=>Number(a)-Number(b));
+ $('wbs').value=sizes.length?sizes.map(x=>x+' inch').join(' + '):'—';
+ $('wbq').value=totalBrackets+' pairs';
+ if($('wSupportSummary'))$('wSupportSummary').textContent=$('wSupportEnabled').value==='yes'?Object.entries(supportCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' + ')+' · Total supports: '+totalSupports:'Support not included.';
+ if($('wNameSummary'))$('wNameSummary').textContent=$('wNameEnabled').value==='yes'?Object.entries(nameCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' + ')+' · Total name plates: '+totalNames:'Name plates not included.';
+}
+function invalidateWallMultiResult(){if($('wallModeSelect').value==='multiple'){$('result').innerHTML='<p class="note">Click Calculate All Racks to update the combined result.</p>';updateWallMultiComponentSummary();}}
 function getWallMultiShelves(card){
  const count=Math.max(0,Math.min(40,Number(card.querySelector('.mShelfCount').value)||0));
  if(!count)return [];
@@ -207,7 +225,7 @@ function getWallMultiShelves(card){
 function calculateWallMultiple(){
  const cards=[...$('wallMultiConfigs').children];if(!cards.length)return;
  const configs=cards.map((card,i)=>({card,index:i+1,qty:Math.max(1,Math.min(40,Number(card.querySelector('.mQty').value)||1)),shelves:getWallMultiShelves(card)}));
- const totalRackQty=configs.reduce((sum,c)=>sum+c.qty,0),allRows=[];
+ const totalRackQty=configs.reduce((sum,c)=>sum+c.qty,0),allRows=[];updateWallMultiComponentSummary();
  const channelGauge=$('wallMultiGauge').value,channelHeight=Number($('wallMultiHeight').value),channel=D.wall.channel[channelGauge];
  add(allRows,'Channels '+channelGauge+'G · '+channelHeight+' ft',totalRackQty+1,channel.weight[channelHeight],channel.rate*channelHeight,'Total rack quantity ('+totalRackQty+') + 1 channel for the complete installation.');
  let runningFeet=0,configHtml='';
@@ -229,10 +247,12 @@ function calculateWallMultiple(){
   const rackLength=rackWidth===36?3:4;runningFeet+=c.qty*rackLength;
   configHtml+='<div class="card"><h3>Configuration '+c.index+' · '+c.qty+' rack(s) × '+rackLength+' ft</h3><div class="metrics"><div class="metric"><span>CONFIGURATION WEIGHT</span><strong>'+fmt(weight)+' kg</strong></div><div class="metric"><span>CONFIGURATION COMPONENT COST</span><strong>'+rs(cost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">CONFIGURATION SUBTOTAL</td><td>'+fmt(weight)+' kg</td><td>'+rs(cost)+'</td></tr></tfoot></table></div><p class="note">Channel cost is calculated once in the combined installation summary.</p></div>';
  });
- const totalWeight=allRows.reduce((sum,x)=>sum+x.weight,0),totalCost=allRows.reduce((sum,x)=>sum+x.price,0),cgst=totalCost*.09,sgst=totalCost*.09;
+ const combinedRows=[];
+ allRows.forEach(x=>{const key=x.name.replace(/^Config \d+ · /,'')+'|'+x.uw+'|'+(x.price/Math.max(1,x.qty));const existing=combinedRows.find(y=>y._key===key);if(existing){existing.qty+=x.qty;existing.weight+=x.weight;existing.price+=x.price;}else combinedRows.push({...x,name:x.name.replace(/^Config \d+ · /,''),_key:key});});
+ const totalWeight=combinedRows.reduce((sum,x)=>sum+x.weight,0),totalCost=combinedRows.reduce((sum,x)=>sum+x.price,0),cgst=totalCost*.09,sgst=totalCost*.09;
  $('runRackQty').value=totalRackQty;$('runRackLength').value=runningFeet/Math.max(1,totalRackQty);$('runTotalFeet').value=fmt(runningFeet)+' ft';$('runPricePerFoot').value=runningFeet>0?rs(totalCost/runningFeet):'₹0.00';
  updateWallGst('wall',totalCost);
- $('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST · BEFORE GST</span><strong>'+rs(totalCost)+'</strong></div><div class="metric"><span>TOTAL RUNNING FEET</span><strong>'+fmt(runningFeet)+' ft</strong></div><div class="metric"><span>PRICE PER RUNNING FOOT</span><strong>'+rs(runningFeet?totalCost/runningFeet:0)+'</strong></div></div><h2>Individual Configuration Details</h2>'+configHtml+'<div class="card"><h2>Combined Installation Summary</h2><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+allRows.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL BEFORE GST</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><div class="metrics" style="margin-top:12px"><div class="metric"><span>CGST · 9%</span><strong>'+rs(cgst)+'</strong></div><div class="metric"><span>SGST · 9%</span><strong>'+rs(sgst)+'</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong>'+rs(totalCost+cgst+sgst)+'</strong></div></div></div>';
+ $('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST · BEFORE GST</span><strong>'+rs(totalCost)+'</strong></div><div class="metric"><span>TOTAL RUNNING FEET</span><strong>'+fmt(runningFeet)+' ft</strong></div><div class="metric"><span>PRICE PER RUNNING FOOT</span><strong>'+rs(runningFeet?totalCost/runningFeet:0)+'</strong></div></div><h2>Individual Configuration Details</h2>'+configHtml+'<div class="card"><h2>Combined Installation Summary</h2><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+combinedRows.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL BEFORE GST</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><div class="metrics" style="margin-top:12px"><div class="metric"><span>CGST · 9%</span><strong>'+rs(cgst)+'</strong></div><div class="metric"><span>SGST · 9%</span><strong>'+rs(sgst)+'</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong>'+rs(totalCost+cgst+sgst)+'</strong></div></div></div>';
 }
 function setWallCalculationMode(){
  const multi=$('wallModeSelect').value==='multiple';
@@ -270,7 +290,7 @@ addAutomaticNamePlates(out,'s',sh);
 if($('sbe').checked){let bg=$('sbg').value,back=D.standing.back[bg],area=n('sbw')*n('sbh');add(out,'Back panel · '+bg+'G · '+fmt(area)+' sq.ft',1,area*back.weight,area*back.rate,'One back panel; fixed dimensions')}
 }
 let tw=out.reduce((a,x)=>a+x.weight,0),tc=out.reduce((a,x)=>a+x.price,0);updateRunningFeet(tc,kind);updateWallGst(kind,tc);updateStandingGst(kind,tc);$('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(tw)+' kg</strong></div><div class="metric"><span>TOTAL RACK COST</span><strong>'+rs(tc)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(tw)+' kg</td><td>'+rs(tc)+'</td></tr></tfoot></table></div>'}
-$('wSupportEnabled').addEventListener('change',()=>{$('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes');updateWallSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+$('wSupportEnabled').addEventListener('change',()=>{$('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes');updateWallSupportSummary();if($('wallModeSelect').value==='multiple')invalidateWallMultiResult();else $('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('ww').addEventListener('change',()=>{updateWallSupportSummary();updateAutoRunningFeetLength('wall')});$('wd').addEventListener('change',syncWallGlobalBracket);$('wm').addEventListener('change',syncWallGlobalBracket);
 $('wn').addEventListener('input',()=>{updateWallSupportSummary();updateAutoRunningFeetLength('wall')});
 $('wm').addEventListener('change',updateWallSupportSummary);
@@ -282,7 +302,7 @@ $('sBottomWidth').addEventListener('change',()=>{updateAutoRunningFeetLength('st
 $('sBottomGauge').addEventListener('change',()=>{$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 ['sSameWidth','sSameDepth','sSameGauge'].forEach(id=>$(id).addEventListener('change',()=>{updateAutoRunningFeetLength('standing');updateStandingSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}));
 $('sindividual').addEventListener('change',e=>{if(['width','depth','gauge'].some(c=>e.target.classList.contains(c))){updateAutoRunningFeetLength('standing');updateStandingSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});
-$('wNameEnabled').addEventListener('change',()=>{$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
+$('wNameEnabled').addEventListener('change',()=>{$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');if($('wallModeSelect').value==='multiple')invalidateWallMultiResult();else $('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('sNameEnabled').addEventListener('change',()=>{$('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 function updateWallShelfMode(){const same=$('wm').value==='same';$('wsame').classList.toggle('hidden',!same);$('windividual').classList.toggle('hidden',same)}
 $('wm').addEventListener('change',()=>{updateWallShelfMode();updateAutoRunningFeetLength('wall')});
@@ -292,7 +312,7 @@ $('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes'
 $('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');
 $('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');
 $('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync();updateAutoRunningFeetLength('wall')});$('sn').addEventListener('input',()=>{updateStandingShelfUI();updateAutoRunningFeetLength('standing')});
-$('wbt').addEventListener('change',()=>{fillBracket('w');updateShelfBracketControls('windividual')});$('sbt').addEventListener('change',()=>{updateShelfBracketControls('sindividual');updateStandingBracketAvailability();});
+$('wbt').addEventListener('change',()=>{fillBracket('w');updateShelfBracketControls('windividual');if($('wallModeSelect').value==='multiple')invalidateWallMultiResult()});$('sbt').addEventListener('change',()=>{updateShelfBracketControls('sindividual');updateStandingBracketAvailability();});
 $('windividual').addEventListener('change',e=>{if(e.target.classList.contains('width'))updateAutoRunningFeetLength('wall');if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'windividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});$('sindividual').addEventListener('change',e=>{if(e.target.classList.contains('width'))updateAutoRunningFeetLength('standing');if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'sindividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});
 $('wr').addEventListener('input',()=>{sync();updateAutoRunningFeetLength('wall');$('runRackQty').value=Math.max(1,n('wr'));updateWallSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});$('spq').addEventListener('input',()=>{sync();updateAutoRunningFeetLength('standing');if($('wall').classList.contains('hidden'))$('runRackQty').value=Math.max(1,Math.ceil(n('spq')/4));});$('sbe').addEventListener('change',()=>$('sbf').classList.toggle('hidden',!$('sbe').checked));
 function setRackType(type){$('standingGstCard').classList.add('hidden');$('rackTypeSelect').value=type;updateAutoRunningFeetLength(type);$('runRackQty').readOnly=true;$('runRackQty').value=type==='wall'?Math.max(1,n('wr')):Math.max(1,Math.ceil(n('spq')/4));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===type));$('wall').classList.toggle('hidden',type!=='wall');$('standing').classList.toggle('hidden',type!=='standing');$('result').innerHTML='<p class="note">Select product details and calculate.</p>';}document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setRackType(b.dataset.tab)));$('rackTypeSelect').addEventListener('change',e=>setRackType(e.target.value));
