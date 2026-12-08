@@ -4,7 +4,7 @@
 :root{--bg:#f3f4f6;--panel:#fff;--ink:#191c22;--muted:#6b7280;--line:#e5e7eb;--red:#c62828;--gold:#d6a53a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}header{background:#17191d;color:white;padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:4px solid var(--gold)}header small{color:#e7c36e;letter-spacing:2px;font-weight:bold}h1{margin:4px 0;font-size:25px}header p{margin:0;color:#d1d5db}main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.tabs,.actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#20232a}.active,.primary{background:var(--red);color:white}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #1111}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin-bottom:5px}input,select{width:100%;min-width:0;border:1px solid #d1d5db;border-radius:8px;padding:10px;background:white;font:inherit}.fixed-dimension{background:#f3f4f6;cursor:not-allowed;user-select:none}.note{font-size:12px;color:var(--muted);margin-top:7px}.shelfrow{display:grid;grid-template-columns:50px repeat(4,minmax(0,1fr));gap:9px;align-items:end;border-top:1px solid var(--line);padding:10px 0}.shelfrow b{padding:10px 0;color:var(--muted)}.hidden{display:none!important}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#f8f8f9;border:1px solid var(--line);border-radius:12px;padding:15px}.metric span{display:block;color:var(--muted);font-size:12px;font-weight:bold}.metric strong{font-size:25px;display:block;margin-top:5px}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead{background:#f6f6f7}tfoot{font-weight:bold}.footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shelfrow{grid-template-columns:35px 1fr 1fr}.shelfrow .gauge,.shelfrow .bracket{grid-column:2/4}.metrics{grid-template-columns:1fr}h1{font-size:22px}}@media(max-width:390px){.grid{grid-template-columns:1fr}.shelfrow{grid-template-columns:28px 1fr}.shelfrow .gauge{grid-column:2}}
 </style></head><body>
 <header><small>ROYAL RACK</small><h1>Product Weight & Cost Calculator</h1><p>Wall Mounted Rack · Standing Type Rack</p></header>
-<main><div class="card"><div class="field"><label for="rackTypeSelect" style="font-size:14px;color:#20232a">SELECT RACK TYPE</label><select id="rackTypeSelect" style="font-size:17px;font-weight:700;border:2px solid #c62828"><option value="wall">Wall Mounted Rack</option><option value="standing">Standing Type Rack</option></select></div><div class="tabs" style="margin:12px 0 0"><button class="active" data-tab="wall">Wall Mounted Rack</button><button data-tab="standing">Standing Type Rack</button></div></div>
+<main><div class="card"><div class="field"><label for="rackTypeSelect" style="font-size:14px;color:#20232a">SELECT RACK TYPE</label><select id="rackTypeSelect" style="font-size:17px;font-weight:700;border:2px solid #c62828"><option value="wall">Wall Mounted Rack</option><option value="standing">Standing Type Rack</option><option value="gondola">Gondola Rack</option></select></div><div class="tabs" style="margin:12px 0 0"><button class="active" data-tab="wall">Wall Mounted Rack</button><button data-tab="standing">Standing Type Rack</button><button type="button" data-gondola-tab>Gondola Rack</button></div></div>
 <section id="wall">
 <div class="card"><h2>Rack configuration</h2><div class="grid">
 <div class="field"><label>Number of racks</label><input id="wr" type="number" min="1" value="1"></div><div class="field"><label>Rack height</label><select id="wh"><option>6</option><option>6.5</option><option>7</option><option>8</option></select></div><div class="field"><label>Channel gauge</label><select id="wg"><option value="16">16 Gauge</option><option value="14">14 Gauge</option></select></div><div class="field"><label>Channel quantity (auto)</label><input id="wq" readonly></div></div><p class="note">Channel quantity = number of racks + 1.</p></div>
@@ -24,8 +24,65 @@
 <div class="field"><label>Include name plate?</label><select id="sNameEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="sNameSummaryWrap"><label>Name plates (automatic from shelf width and quantity)</label><div id="sNameSummary" class="note">Select Yes to include name plates.</div></div></div></div>
 <div class="card"><h2>Back panel (optional)</h2><label><input id="sbe" type="checkbox" style="width:auto"> Include back panel</label><div id="sbf" class="grid hidden"><div class="field"><label>Gauge</label><select id="sbg"><option>22</option><option>24</option></select></div><div class="field"><label>Width (ft)</label><input id="sbw" class="fixed-dimension" type="text" value="3.92" readonly aria-readonly="true" tabindex="-1"></div><div class="field"><label>Height (ft)</label><input id="sbh" class="fixed-dimension" type="text" value="6" readonly aria-readonly="true" tabindex="-1"></div></div></div>
 </section>
-<div class="actions"><button class="primary" id="calc">Calculate Total Weight & Cost</button></div>
-<div class="card"><h2>Calculation result</h2><div id="result"><p class="note">Select product details and calculate.</p></div></div><div class="card" id="wallGstCard"><h2>GST Calculation · Wall Mounted Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="wallGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="wallCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="wallSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="wallGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Wall Mounted Rack total only.</p></div><div class="card hidden" id="standingGstCard"><h2>GST Calculation · Standing Type Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="standingGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="standingCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="standingSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="standingGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Standing Type Rack total only.</p></div><div class="card"><h2>Running feet price</h2><div class="grid"><div class="field"><label>Number of racks</label><input id="runRackQty" type="number" min="1" value="1" readonly></div><div class="field"><label>Rack length (ft)</label><input id="runRackLength" type="number" min="0.01" step="0.01" value="4" readonly></div><div class="field"><label>Total running feet</label><input id="runTotalFeet" readonly value="4.00 ft"></div><div class="field"><label>Price per running foot</label><input id="runPricePerFoot" readonly value="₹0.00"></div></div><p class="note">Running feet = number of racks × rack length. Price per running foot = total rack cost ÷ total running feet.</p></div><p class="footer">Royal Rack · Workbook-based component weights and rates</p></main>
+
+<section id="gondola" class="hidden">
+<div class="card"><h2>Gondola Rack Configuration</h2><div class="grid">
+<div class="field"><label>Number of rack sections</label><input id="gRackCount" type="number" min="1" max="40" value="1"></div>
+<div class="field"><label>Slotted pipe height</label><select id="gHeight"><option>6</option><option>7</option><option>8</option></select></div>
+<div class="field"><label>Slotted pipe gauge</label><select id="gPipeGauge"><option value="16">16 Gauge</option><option value="14">14 Gauge</option></select></div>
+<div class="field"><label>Slotted pipe quantity (automatic)</label><input id="gPipeQty" readonly value="2"></div>
+<div class="field"><label>Bottom pipe size (automatic · both sides)</label><input id="gBottomPipeSize" readonly value="30 inch"></div>
+<div class="field"><label>Bottom pipe quantity (automatic)</label><input id="gBottomPipeQty" readonly value="2"></div>
+</div><p class="note">One rack section uses 2 slotted pipes. Connected rack sections share a pipe: 2 sections = 3 pipes. Bottom pipe size is twice the selected bottom shelf depth, covering both sides.</p></div>
+
+<div class="card"><h2>Shelves · Both Sides</h2>
+<div class="field" style="max-width:220px"><label>Number of shelves per side (including bottom shelf)</label><input id="gShelfCount" type="number" min="1" max="40" value="4"></div>
+<div id="gondolaBottomShelf" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 10px">Bottom Shelf · Both Sides</h3><div class="grid">
+<div class="field"><label>Rack length / Shelf width</label><select id="gBottomWidth"><option>47</option><option>36</option></select></div>
+<div class="field"><label>Depth per side</label><select id="gBottomDepth"><option>15</option><option>18</option><option>24</option></select></div>
+<div class="field"><label>Gauge</label><select id="gBottomGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div>
+</div><p class="note">The bottom shelf selection applies to both sides. For example, 15 inches per side means a 30-inch total bottom pipe.</p></div>
+<div id="gondolaOtherShelves"><div class="grid" style="margin-top:14px"><div class="field"><label>Remaining shelf setup</label><select id="gShelfMode"><option value="same">Same size for all remaining shelves</option><option value="individual">Select each remaining shelf individually</option></select></div></div>
+<div id="gShelfSame" class="grid" style="margin-top:12px">
+<div class="field"><label>Width</label><select id="gSameWidth"><option>47</option><option>36</option></select></div>
+<div class="field"><label>Depth</label><select id="gSameDepth"><option>6</option><option>12</option><option>15</option><option>18</option><option>24</option></select></div>
+<div class="field"><label>Gauge</label><select id="gSameGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div>
+</div><div id="gIndividualShelves"></div>
+<p id="gRemainingNote" class="note">Remaining shelves: 3 per side. The bottom shelf is included in the shelf count.</p></div></div>
+
+<div class="card"><h2>Other Components</h2><div class="grid">
+<div class="field"><label>Bracket type</label><select id="gBracketType"><option value="14">14G Bracket</option><option value="12">12G Bracket</option><option value="glass">Glass/MDF Bracket 14G</option></select></div>
+<div class="field"><label>Bracket pairs (automatic)</label><input id="gBracketQty" readonly value="6 pairs"></div>
+<div class="field"><label>Include supports?</label><select id="gSupportEnabled"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div class="field"><label>Support gauge</label><select id="gSupportGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div>
+<div class="field"><label>Supports (automatic)</label><div id="gSupportSummary" class="note">4 per side · 8 total</div></div>
+<div class="field"><label>Include name plates?</label><select id="gNameEnabled"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div class="field"><label>Name plates (automatic)</label><div id="gNameSummary" class="note">4 per side · 8 total</div></div>
+</div><p id="gGlassNote" class="note">Glass/MDF brackets are available for shelf depths 6–18 inches only. Bottom shelves do not use brackets.</p></div>
+
+<div class="card"><h2>Back Panel (Optional)</h2><label><input id="gBackEnabled" type="checkbox" style="width:auto"> Include back panel</label>
+<div id="gBackFields" class="grid hidden" style="margin-top:12px">
+<div class="field"><label>Back panel sides</label><select id="gBackSides"><option value="1">One side</option><option value="2">Both sides</option></select></div>
+<div class="field"><label>Gauge</label><select id="gBackGauge"><option>22</option><option>24</option></select></div>
+<div class="field"><label>Width (ft · automatic)</label><input id="gBackWidth" type="text" readonly value="3.92"></div>
+<div class="field"><label>Height (ft · automatic)</label><input id="gBackHeight" type="text" readonly value="6"></div>
+</div><p class="note">Back panel width follows the selected rack length (shelf width), and height follows slotted pipe height. Choose one side or both sides.</p></div>
+<div class="actions" id="gondolaCalcActions"><button class="primary" id="gondolaCalc" type="button">Calculate Gondola Weight & Cost</button></div>
+<div class="card hidden" id="gondolaGstCard"><h2>GST Calculation · Gondola Rack</h2><div class="metrics">
+<div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="gGstBase">₹0.00</strong></div>
+<div class="metric"><span>CGST · 9%</span><strong id="gCgst">₹0.00</strong></div>
+<div class="metric"><span>SGST · 9%</span><strong id="gSgst">₹0.00</strong></div>
+<div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="gGrandTotal">₹0.00</strong></div>
+</div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Gondola Rack total only.</p></div>
+<div class="card" id="gondolaRunningFeetCard"><h2>Running Feet Price · Gondola Rack</h2><div class="grid">
+<div class="field"><label>Number of rack sections</label><input id="gRunRackQty" readonly value="1"></div>
+<div class="field"><label>Rack length (ft)</label><input id="gRunRackLength" readonly value="3.92"></div>
+<div class="field"><label>Total running feet</label><input id="gRunTotalFeet" readonly value="3.92 ft"></div>
+<div class="field"><label>Price per running foot</label><input id="gRunPricePerFoot" readonly value="₹0.00"></div>
+</div><p class="note">Total running feet = rack sections × rack length. Price per running foot = Gondola Rack cost before GST ÷ total running feet.</p></div>
+</section>
+<div class="actions" id="sharedCalcActions"><button class="primary" id="calc">Calculate Total Weight & Cost</button></div>
+<div class="card"><h2>Calculation result</h2><div id="result"><p class="note">Select product details and calculate.</p></div></div><div class="card" id="wallGstCard"><h2>GST Calculation · Wall Mounted Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="wallGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="wallCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="wallSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="wallGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Wall Mounted Rack total only.</p></div><div class="card hidden" id="standingGstCard"><h2>GST Calculation · Standing Type Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="standingGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="standingCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="standingSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="standingGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Standing Type Rack total only.</p></div><div class="card" id="sharedRunningFeetCard"><h2>Running feet price</h2><div class="grid"><div class="field"><label>Number of racks</label><input id="runRackQty" type="number" min="1" value="1" readonly></div><div class="field"><label>Rack length (ft)</label><input id="runRackLength" type="number" min="0.01" step="0.01" value="4" readonly></div><div class="field"><label>Total running feet</label><input id="runTotalFeet" readonly value="4.00 ft"></div><div class="field"><label>Price per running foot</label><input id="runPricePerFoot" readonly value="₹0.00"></div></div><p class="note">Running feet = number of racks × rack length. Price per running foot = total rack cost ÷ total running feet.</p></div><p class="footer">Royal Rack · Workbook-based component weights and rates</p></main>
 <script>
 const D={
  wall:{channel:{16:{rate:85,weight:{6:1.2,6.5:1.3,7:1.4,8:1.6}},14:{rate:105,weight:{6:1.6,6.5:1.73,7:1.86,8:2.13}}},
@@ -158,4 +215,136 @@ function setRackType(type){$('standingGstCard').classList.add('hidden');$('rackT
 $('runRackQty').addEventListener('input',()=>{});$('runRackLength').addEventListener('input',()=>{const kind=$('wall').classList.contains('hidden')?'standing':'wall';const qty=kind==='wall'?Math.max(1,n('wr')):Math.max(1,n('runRackQty'));const feet=qty*n('runRackLength');$('runTotalFeet').value=fmt(feet)+' ft';$('runPricePerFoot').value='Calculate to update'});$('calc').addEventListener('click',()=>calculate($('wall').classList.contains('hidden')?'standing':'wall'));
 shelfRows('windividual',4);shelfRows('sindividual',Math.max(0,n('sn')-1));syncWallGlobalBracket();$('runRackQty').value=Math.max(1,n('wr'));$('runRackQty').readOnly=true;fillBracket('w');fillBracket('s');updateStandingShelfUI();sync();updateWallSupportSummary();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+/* Gondola Rack is an isolated category. Its data, UI handlers and calculations are separate. */
+const GONDOLA_DATA={
+ pipe:{16:{rate:125,weight:{6:3.4,7:4,8:4.6}},14:{rate:150,weight:{6:4.25,7:4.9,8:5.7}}},
+ bottom:{30:{weight:1.85,rate:315},36:{weight:2.22,rate:377},48:{weight:2.9,rate:505}},
+ bracket:{14:{rate:17,weight:{6:.32,12:.56,15:.68,18:.78,24:1.41}},12:{rate:21,weight:{6:.41,12:.7,15:.85,18:.97,24:1.76}},glass:{rate:17,weight:{6:.38,12:.61,15:.75,18:.87}}},
+ shelf:{47:{6:{24:1.28,22:1.7,20:2.1,18:2.7},12:{24:2.15,22:2.8,20:3.5,18:4.5},15:{24:2.6,22:3.5,20:4.35,18:5.44},18:{24:3,22:4,20:5,18:6.3},24:{24:3.87,22:5.17,20:6.46,18:7.75}},36:{6:{24:.96,22:1.3,20:1.6,18:2},12:{24:1.6,22:2.1,20:2.7,18:3.4},15:{24:1.97,22:2.63,20:3.3,18:4.11},18:{24:2.28,22:3,20:3.8,18:4.75},24:{24:2.92,22:3.9,20:4.88,18:5.85}}},
+ name:{4:{weight:.47,rate:33},3:{weight:.35,rate:33}},
+ support:{4:{24:.55,22:.74,20:.92,18:1.15},3:{24:.41,22:.55,20:.7,18:.86}},
+ back:{22:{rate:130,weight:.657},24:{rate:105,weight:.492}}
+};
+function gondolaShelfRows(count){
+const box=$('gIndividualShelves'),old=[...box.querySelectorAll('.gondola-row')].map(r=>[r.querySelector('.gWidth').value,r.querySelector('.gDepth').value,r.querySelector('.gGauge').value]);
+box.innerHTML='';
+for(let i=0;i<count;i++){
+const v=old[i]||['47','12','24'],row=document.createElement('div');
+row.className='shelfrow gondola-row';
+row.innerHTML='<b>#'+(i+2)+'</b><div class="field"><label>Width</label><select class="gWidth"><option>47</option><option>36</option></select></div><div class="field"><label>Depth</label><select class="gDepth"><option>6</option><option>12</option><option>15</option><option>18</option><option>24</option></select></div><div class="field gauge"><label>Gauge</label><select class="gGauge"><option>24</option><option>22</option><option>20</option><option>18</option></select></div>';
+box.appendChild(row);
+row.querySelector('.gWidth').value=v[0];row.querySelector('.gDepth').value=v[1];row.querySelector('.gGauge').value=v[2];
+}
+}
+function getGondolaShelvesPerSide(){
+const total=Math.max(1,Math.min(40,Number($('gShelfCount').value)||1));
+const list=[{w:$('gBottomWidth').value,d:$('gBottomDepth').value,g:$('gBottomGauge').value,bottom:true}];
+if(total===1)return list;
+if($('gShelfMode').value==='same'){
+for(let i=0;i<total-1;i++)list.push({w:$('gSameWidth').value,d:$('gSameDepth').value,g:$('gSameGauge').value,bottom:false});
+}else{
+[...$('gIndividualShelves').querySelectorAll('.gondola-row')].forEach(r=>list.push({w:r.querySelector('.gWidth').value,d:r.querySelector('.gDepth').value,g:r.querySelector('.gGauge').value,bottom:false}));
+}
+return list;
+}
+function updateGondolaShelfUI(){
+const total=Math.max(1,Math.min(40,Number($('gShelfCount').value)||1)),remaining=total-1,mode=$('gShelfMode').value;
+$('gondolaOtherShelves').classList.toggle('hidden',remaining===0);
+$('gShelfSame').classList.toggle('hidden',remaining===0||mode!=='same');
+$('gIndividualShelves').classList.toggle('hidden',remaining===0||mode!=='individual');
+$('gRemainingNote').textContent=remaining===0?'No additional shelves. Only the bottom shelf is selected on each side.':'Remaining shelves: '+remaining+' per side. The bottom shelf is included in the shelf count.';
+if(mode==='individual')gondolaShelfRows(remaining);
+updateGondolaAutoFields();
+}
+function updateGondolaAutoFields(){
+const shelves=getGondolaShelvesPerSide(),rackCount=Math.max(1,Math.min(40,Number($('gRackCount').value)||1));
+const pipeQty=rackCount+1,depth=Number($('gBottomDepth').value),rackLength=Number($('gBottomWidth').value)/12,height=Number($('gHeight').value);
+$('gPipeQty').value=pipeQty;
+$('gBottomPipeSize').value=(depth*2)+' inch';
+$('gBottomPipeQty').value=pipeQty;
+$('gBracketQty').value=(Math.max(0,shelves.length-1)*2)+' pairs';
+const supports=shelves.length*2;
+const supportCounts={3:0,4:0},nameCounts={3:0,4:0};
+shelves.forEach(s=>{const length=Number(s.w)===36?3:4;supportCounts[length]+=1;nameCounts[length]+=1;});
+const supportText=Object.entries(supportCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' · ');
+const nameText=Object.entries(nameCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' · ');
+$('gSupportSummary').textContent=supportText+' per side · '+supports+' total supports';
+$('gNameSummary').textContent=nameText+' per side · '+supports+' total name plates';
+$('gRunRackQty').value=rackCount;
+$('gRunRackLength').value=rackLength.toFixed(2);
+$('gRunTotalFeet').value=(rackCount*rackLength).toFixed(2)+' ft';
+$('gBackWidth').value=rackLength.toFixed(2);
+$('gBackHeight').value=String(height);
+}
+function gondolaAdd(out,name,qty,unitWeight,unitPrice,detail){
+if(qty>0)out.push({name:name,qty:qty,uw:unitWeight,weight:qty*unitWeight,price:qty*unitPrice,detail:detail||''});
+}
+function calculateGondola(){
+const out=[],rackCount=Math.max(1,Math.min(40,Number($('gRackCount').value)||1));
+const height=Number($('gHeight').value),pipeGauge=$('gPipeGauge').value,pipeQty=rackCount+1;
+const pipe=GONDOLA_DATA.pipe[pipeGauge];
+gondolaAdd(out,'Slotted pipe '+pipeGauge+'G · '+height+' ft',pipeQty,pipe.weight[height],pipe.rate*height,'One rack section uses 2 pipes; connected sections share one pipe.');
+const bottomDepth=Number($('gBottomDepth').value),bottomSize=bottomDepth*2,bottom=GONDOLA_DATA.bottom[bottomSize];
+gondolaAdd(out,'Bottom pipe · '+bottomSize+' inch (both sides)',pipeQty,bottom.weight,bottom.rate,'Bottom shelf depth per side × 2; quantity matches slotted pipe quantity.');
+const shelves=getGondolaShelvesPerSide();
+shelves.forEach((s,i)=>{
+const unit=GONDOLA_DATA.shelf[s.w][s.d][s.g],qty=2;
+gondolaAdd(out,(i===0?'Bottom shelf':'Shelf '+(i+1))+' · '+s.w+' × '+s.d+' inch · '+s.g+'G',qty,unit,unit*246.5,'Calculated on both sides.');
+});
+const bracketType=$('gBracketType').value,bracketData=GONDOLA_DATA.bracket[bracketType],bracketGroups={};
+shelves.slice(1).forEach(s=>{bracketGroups[s.d]=(bracketGroups[s.d]||0)+2;});
+Object.entries(bracketGroups).forEach(([depth,qty])=>{
+const size=Number(depth);
+if(!bracketData.weight[size])return;
+gondolaAdd(out,(bracketType==='glass'?'Glass/MDF bracket pair 14G':'Bracket pair '+bracketType+'G')+' · '+size+'"',qty,bracketData.weight[size],bracketData.rate*size,'One bracket pair per remaining shelf on each side; bottom shelves excluded.');
+});
+if($('gSupportEnabled').value==='yes'){
+const gauge=$('gSupportGauge').value,groups={3:0,4:0};
+shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2;});
+Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Support · '+length+' ft · '+gauge+'G',qty,GONDOLA_DATA.support[length][gauge],GONDOLA_DATA.support[length][gauge]*217,'One support per shelf on each side.');});
+}
+if($('gNameEnabled').value==='yes'){
+const groups={3:0,4:0};
+shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2;});
+Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Name plate · '+length+' ft',qty,GONDOLA_DATA.name[length].weight,GONDOLA_DATA.name[length].rate*length,'One name plate per shelf on each side.');});
+}
+if($('gBackEnabled').checked){
+const gauge=$('gBackGauge').value,sides=Number($('gBackSides').value),area=Number($('gBackWidth').value)*Number($('gBackHeight').value),back=GONDOLA_DATA.back[gauge];
+gondolaAdd(out,'Back panel · '+gauge+'G · '+area.toFixed(2)+' sq.ft · '+(sides===1?'one side':'both sides'),sides,area*back.weight,area*back.rate,'Automatically sized from rack length and height.');
+}
+const totalWeight=out.reduce((sum,x)=>sum+x.weight,0),totalCost=out.reduce((sum,x)=>sum+x.price,0);
+const cgst=totalCost*.09,sgst=totalCost*.09;
+$('gGstBase').textContent=rs(totalCost);$('gCgst').textContent=rs(cgst);$('gSgst').textContent=rs(sgst);$('gGrandTotal').textContent=rs(totalCost+cgst+sgst);
+$('gondolaGstCard').classList.remove('hidden');
+const length=Number($('gBottomWidth').value)/12,feet=rackCount*length;
+$('gRunTotalFeet').value=feet.toFixed(2)+' ft';$('gRunPricePerFoot').value=feet>0?rs(totalCost/feet):'₹0.00';
+$('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL RACK COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div>';
+}
+function showCalculatorCategory(type){
+const gondola=type==='gondola';
+$('gondola').classList.toggle('hidden',!gondola);
+$('sharedCalcActions').classList.toggle('hidden',gondola);
+$('sharedRunningFeetCard').classList.toggle('hidden',gondola);
+$('gondolaCalcActions').classList.toggle('hidden',!gondola);
+$('gondolaRunningFeetCard').classList.toggle('hidden',!gondola);
+$('gondolaGstCard').classList.add('hidden');
+document.querySelector('[data-gondola-tab]').classList.toggle('active',gondola);
+if(gondola){$('wallGstCard').classList.add('hidden');$('standingGstCard').classList.add('hidden');}
+}
+$('rackTypeSelect').addEventListener('change',()=>showCalculatorCategory($('rackTypeSelect').value));
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>showCalculatorCategory(btn.dataset.tab)));
+document.querySelector('[data-gondola-tab]').addEventListener('click',()=>{$('rackTypeSelect').value='gondola';showCalculatorCategory('gondola');$('result').innerHTML='<p class="note">Select Gondola Rack details and calculate.</p>';});
+$('gondolaCalc').addEventListener('click',calculateGondola);
+$('gShelfCount').addEventListener('input',updateGondolaShelfUI);
+$('gShelfMode').addEventListener('change',updateGondolaShelfUI);
+$('gRackCount').addEventListener('input',updateGondolaAutoFields);
+['gBottomWidth','gBottomDepth','gBottomGauge','gSameWidth','gSameDepth','gSameGauge','gHeight'].forEach(id=>$(id).addEventListener('change',updateGondolaAutoFields));
+$('gIndividualShelves').addEventListener('change',updateGondolaAutoFields);
+$('gBackEnabled').addEventListener('change',()=>{$('gBackFields').classList.toggle('hidden',!$('gBackEnabled').checked);updateGondolaAutoFields();});
+$('gBackSides').addEventListener('change',updateGondolaAutoFields);
+$('gondola').querySelectorAll('select,input').forEach(el=>el.addEventListener('change',()=>{$('gondolaGstCard').classList.add('hidden');$('result').innerHTML='<p class="note">Calculate to update the Gondola Rack result.</p>';}));
+updateGondolaShelfUI();
+updateGondolaAutoFields();
+
 </script></body></html>
