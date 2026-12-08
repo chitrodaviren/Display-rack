@@ -147,7 +147,7 @@ shelves.forEach(s=>{const length=Number(s.w)===36?3:4;counts[length]++;});
 const parts=Object.entries(counts).filter(([,qty])=>qty>0).map(([length,qty])=>qty+' × '+length+' ft');
 $('sSupportSummary').textContent=parts.length?parts.join(' · ')+' · Total supports: '+shelves.length:'No shelves selected.';
 }
-function syncWallGlobalBracket(){const mode=$('wm').value;if($('wGlobalBracketSizeWrap'))$('wGlobalBracketSizeWrap').classList.toggle('hidden',mode!=='same');if(mode==='same'){$('wbs').value=bracketSizeForDepth('w',$('wbt').value,$('wd').value)+' inch';}}
+function syncWallGlobalBracket(){const multi=$('wallModeSelect')&&$('wallModeSelect').value==='multiple';if($('wGlobalBracketSizeWrap'))$('wGlobalBracketSizeWrap').classList.toggle('hidden',!multi&&$('wm').value!=='same');if(multi){updateWallMultiComponentSummary();return;}if($('wm').value==='same')$('wbs').value=bracketSizeForDepth('w',$('wbt').value,$('wd').value)+' inch';}
 function updateWallSupportSummary(){
 const summary=$('wSupportSummary');
 if(!summary)return;
