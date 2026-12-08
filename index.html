@@ -306,7 +306,7 @@ Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Support Â
 }
 if($('gNameEnabled').value==='yes'){
 const groups={3:0,4:0};
-shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2;});
+shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2*rackCount;});
 Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Name plate Â· '+length+' ft',qty,GONDOLA_DATA.name[length].weight,GONDOLA_DATA.name[length].rate*length,'One name plate per shelf on each side.');});
 }
 if($('gBackEnabled').checked){
