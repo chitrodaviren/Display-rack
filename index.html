@@ -36,7 +36,7 @@
 </div><p class="note">One rack section uses 2 slotted pipes. Connected rack sections share a pipe: 2 sections = 3 pipes. Bottom pipe size is twice the selected bottom shelf depth, covering both sides.</p></div>
 
 <div class="card"><h2>Shelves · Both Sides</h2>
-<div class="field" style="max-width:220px"><label>Number of shelves per side (including bottom shelf)</label><input id="gShelfCount" type="number" min="1" max="40" value="4"></div>
+<div class="field" style="max-width:220px"><label>Number of shelves per side, per rack section (including bottom shelf)</label><input id="gShelfCount" type="number" min="1" max="40" value="4"></div>
 <div id="gondolaBottomShelf" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 10px">Bottom Shelf · Both Sides</h3><div class="grid">
 <div class="field"><label>Rack length / Shelf width</label><select id="gBottomWidth"><option>47</option><option>36</option></select></div>
 <div class="field"><label>Depth per side</label><select id="gBottomDepth"><option>15</option><option>18</option><option>24</option></select></div>
@@ -263,14 +263,14 @@ const pipeQty=rackCount+1,depth=Number($('gBottomDepth').value),rackLength=Numbe
 $('gPipeQty').value=pipeQty;
 $('gBottomPipeSize').value=(depth*2)+' inch';
 $('gBottomPipeQty').value=pipeQty;
-$('gBracketQty').value=(Math.max(0,shelves.length-1)*2)+' pairs';
-const supports=shelves.length*2;
+$('gBracketQty').value=(Math.max(0,shelves.length-1)*2*rackCount)+' pairs';
+const supports=shelves.length*2*rackCount;
 const supportCounts={3:0,4:0},nameCounts={3:0,4:0};
-shelves.forEach(s=>{const length=Number(s.w)===36?3:4;supportCounts[length]+=1;nameCounts[length]+=1;});
+shelves.forEach(s=>{const length=Number(s.w)===36?3:4;supportCounts[length]+=rackCount;nameCounts[length]+=rackCount;});
 const supportText=Object.entries(supportCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' · ');
 const nameText=Object.entries(nameCounts).filter(([,q])=>q>0).map(([len,q])=>q+' × '+len+' ft').join(' · ');
-$('gSupportSummary').textContent=supportText+' per side · '+supports+' total supports';
-$('gNameSummary').textContent=nameText+' per side · '+supports+' total name plates';
+$('gSupportSummary').textContent=supportText+' per side across '+rackCount+' rack section(s) · '+supports+' total supports';
+$('gNameSummary').textContent=nameText+' per side across '+rackCount+' rack section(s) · '+supports+' total name plates';
 $('gRunRackQty').value=rackCount;
 $('gRunRackLength').value=rackLength.toFixed(2);
 $('gRunTotalFeet').value=(rackCount*rackLength).toFixed(2)+' ft';
@@ -289,11 +289,11 @@ const bottomDepth=Number($('gBottomDepth').value),bottomSize=bottomDepth*2,botto
 gondolaAdd(out,'Bottom pipe · '+bottomSize+' inch (both sides)',pipeQty,bottom.weight,bottom.rate,'Bottom shelf depth per side × 2; quantity matches slotted pipe quantity.');
 const shelves=getGondolaShelvesPerSide();
 shelves.forEach((s,i)=>{
-const unit=GONDOLA_DATA.shelf[s.w][s.d][s.g],qty=2;
+const unit=GONDOLA_DATA.shelf[s.w][s.d][s.g],qty=2*rackCount;
 gondolaAdd(out,(i===0?'Bottom shelf':'Shelf '+(i+1))+' · '+s.w+' × '+s.d+' inch · '+s.g+'G',qty,unit,unit*246.5,'Calculated on both sides.');
 });
 const bracketType=$('gBracketType').value,bracketData=GONDOLA_DATA.bracket[bracketType],bracketGroups={};
-shelves.slice(1).forEach(s=>{bracketGroups[s.d]=(bracketGroups[s.d]||0)+2;});
+shelves.slice(1).forEach(s=>{bracketGroups[s.d]=(bracketGroups[s.d]||0)+2*rackCount;});
 Object.entries(bracketGroups).forEach(([depth,qty])=>{
 const size=Number(depth);
 if(!bracketData.weight[size])return;
@@ -301,7 +301,7 @@ gondolaAdd(out,(bracketType==='glass'?'Glass/MDF bracket pair 14G':'Bracket pair
 });
 if($('gSupportEnabled').value==='yes'){
 const gauge=$('gSupportGauge').value,groups={3:0,4:0};
-shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2;});
+shelves.forEach(s=>{groups[Number(s.w)===36?3:4]+=2*rackCount;});
 Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Support · '+length+' ft · '+gauge+'G',qty,GONDOLA_DATA.support[length][gauge],GONDOLA_DATA.support[length][gauge]*217,'One support per shelf on each side.');});
 }
 if($('gNameEnabled').value==='yes'){
@@ -311,7 +311,7 @@ Object.entries(groups).forEach(([length,qty])=>{if(qty)gondolaAdd(out,'Name plat
 }
 if($('gBackEnabled').checked){
 const gauge=$('gBackGauge').value,sides=Number($('gBackSides').value),area=Number($('gBackWidth').value)*Number($('gBackHeight').value),back=GONDOLA_DATA.back[gauge];
-gondolaAdd(out,'Back panel · '+gauge+'G · '+area.toFixed(2)+' sq.ft · '+(sides===1?'one side':'both sides'),sides,area*back.weight,area*back.rate,'Automatically sized from rack length and height.');
+gondolaAdd(out,'Back panel · '+gauge+'G · '+area.toFixed(2)+' sq.ft · '+(sides===1?'one side':'both sides'),sides*rackCount,area*back.weight,area*back.rate,'Automatically sized from rack length and height.');
 }
 const totalWeight=out.reduce((sum,x)=>sum+x.weight,0),totalCost=out.reduce((sum,x)=>sum+x.price,0);
 const cgst=totalCost*.09,sgst=totalCost*.09;
@@ -334,7 +334,7 @@ if(gondola){$('wallGstCard').classList.add('hidden');$('standingGstCard').classL
 }
 $('rackTypeSelect').addEventListener('change',()=>showCalculatorCategory($('rackTypeSelect').value));
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>showCalculatorCategory(btn.dataset.tab)));
-document.querySelector('[data-gondola-tab]').addEventListener('click',()=>{$('rackTypeSelect').value='gondola';showCalculatorCategory('gondola');$('result').innerHTML='<p class="note">Select Gondola Rack details and calculate.</p>';});
+document.querySelector('[data-gondola-tab]').addEventListener('click',()=>{$('rackTypeSelect').value='gondola';$('rackTypeSelect').dispatchEvent(new Event('change'));$('result').innerHTML='<p class="note">Select Gondola Rack details and calculate.</p>';});
 $('gondolaCalc').addEventListener('click',calculateGondola);
 $('gShelfCount').addEventListener('input',updateGondolaShelfUI);
 $('gShelfMode').addEventListener('change',updateGondolaShelfUI);
