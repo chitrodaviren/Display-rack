@@ -188,12 +188,12 @@ if($('sbe').checked){let bg=$('sbg').value,back=D.standing.back[bg],area=n('sbw'
 }
 let tw=out.reduce((a,x)=>a+x.weight,0),tc=out.reduce((a,x)=>a+x.price,0);updateRunningFeet(tc,kind);updateWallGst(kind,tc);updateStandingGst(kind,tc);$('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(tw)+' kg</strong></div><div class="metric"><span>TOTAL RACK COST</span><strong>'+rs(tc)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(tw)+' kg</td><td>'+rs(tc)+'</td></tr></tfoot></table></div>'}
 $('wSupportEnabled').addEventListener('change',()=>{$('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes');updateWallSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
-$('ww').addEventListener('change',()=>updateAutoRunningFeetLength('wall'));$('wd').addEventListener('change',syncWallGlobalBracket);$('wm').addEventListener('change',syncWallGlobalBracket);
-$('wn').addEventListener('input',()=>updateAutoRunningFeetLength('wall'));
+$('ww').addEventListener('change',()=>{updateWallSupportSummary();updateAutoRunningFeetLength('wall')});$('wd').addEventListener('change',syncWallGlobalBracket);$('wm').addEventListener('change',syncWallGlobalBracket);
+$('wn').addEventListener('input',()=>{updateWallSupportSummary();updateAutoRunningFeetLength('wall')});
 $('wm').addEventListener('change',updateWallSupportSummary);
-$('windividual').addEventListener('change',()=>updateAutoRunningFeetLength('wall'));
+$('windividual').addEventListener('change',()=>{updateWallSupportSummary();updateAutoRunningFeetLength('wall')});
 $('sSupportEnabled').addEventListener('change',()=>{$('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes');updateStandingSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
-$('sShelfMode').addEventListener('change',updateAutoRunningFeetLength.bind(null,'standing'));
+$('sShelfMode').addEventListener('change',()=>{updateStandingShelfUI();updateAutoRunningFeetLength('standing')});
 $('sBottomDepth').addEventListener('change',()=>{updateStandingBracketAvailability();sync();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('sBottomWidth').addEventListener('change',()=>{updateAutoRunningFeetLength('standing');updateStandingSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('sBottomGauge').addEventListener('change',()=>{$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
@@ -202,13 +202,13 @@ $('sindividual').addEventListener('change',e=>{if(['width','depth','gauge'].some
 $('wNameEnabled').addEventListener('change',()=>{$('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 $('sNameEnabled').addEventListener('change',()=>{$('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});
 function updateWallShelfMode(){const same=$('wm').value==='same';$('wsame').classList.toggle('hidden',!same);$('windividual').classList.toggle('hidden',same)}
-$('wm').addEventListener('change',updateAutoRunningFeetLength('wall'));
+$('wm').addEventListener('change',()=>{updateWallShelfMode();updateAutoRunningFeetLength('wall')});
 updateWallShelfMode();
 $('wSupportFields').classList.toggle('hidden',$('wSupportEnabled').value!=='yes');
 $('sSupportFields').classList.toggle('hidden',$('sSupportEnabled').value!=='yes');
 $('wNameSummaryWrap').classList.toggle('hidden',$('wNameEnabled').value!=='yes');
 $('sNameSummaryWrap').classList.toggle('hidden',$('sNameEnabled').value!=='yes');
-$('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync()});$('sn').addEventListener('input',()=>updateAutoRunningFeetLength('standing'));
+$('wn').addEventListener('input',()=>{shelfRows('windividual',Math.min(40,n('wn')));sync();updateAutoRunningFeetLength('wall')});$('sn').addEventListener('input',()=>{updateStandingShelfUI();updateAutoRunningFeetLength('standing')});
 $('wbt').addEventListener('change',()=>{fillBracket('w');updateShelfBracketControls('windividual')});$('sbt').addEventListener('change',()=>{updateShelfBracketControls('sindividual');updateStandingBracketAvailability();});
 $('windividual').addEventListener('change',e=>{if(e.target.classList.contains('width'))updateAutoRunningFeetLength('wall');if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'windividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});$('sindividual').addEventListener('change',e=>{if(e.target.classList.contains('width'))updateAutoRunningFeetLength('standing');if(e.target.classList.contains('depth')){populateShelfBracketSelect(e.target.closest('.shelfrow'),'sindividual');$('result').innerHTML='<p class="note">Calculate to update the result.</p>'}});
 $('wr').addEventListener('input',()=>{sync();updateAutoRunningFeetLength('wall');$('runRackQty').value=Math.max(1,n('wr'));updateWallSupportSummary();$('result').innerHTML='<p class="note">Calculate to update the result.</p>'});$('spq').addEventListener('input',()=>{sync();updateAutoRunningFeetLength('standing');if($('wall').classList.contains('hidden'))$('runRackQty').value=Math.max(1,Math.ceil(n('spq')/4));});$('sbe').addEventListener('change',()=>$('sbf').classList.toggle('hidden',!$('sbe').checked));
