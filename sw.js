@@ -1,4 +1,4 @@
-const CACHE_NAME = 'royal-rack-pwa-v4';
+const CACHE_NAME = 'royal-rack-pwa-v5';
 const APP_ROOT = '/Display-rack/';
 const APP_FILES = [
   APP_ROOT,
