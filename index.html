@@ -616,12 +616,12 @@ function calculateAsr(){
  const totalWeight=out.reduce((s,x)=>s+x.weight,0),materialCost=out.reduce((s,x)=>s+x.cost,0);
  // Top and bottom shelves: 16 bolt/nut sets each. Every additional shelf: 8 sets.
  const hardwareSets=Math.min(shelfQty,2)*16+Math.max(0,shelfQty-2)*8;
- const boltCount=hardwareSets,nutCount=hardwareSets;
+ const nutBoltCount=hardwareSets;
  const cgst=materialCost*0.09,sgst=materialCost*0.09,gst=cgst+sgst,grandTotal=materialCost+gst;
  $('asrResult').innerHTML=
   '<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>MATERIAL COST</span><strong>'+rs(materialCost)+'</strong></div><div class="metric"><span>GRAND TOTAL · WITH 18% GST</span><strong>'+rs(grandTotal)+'</strong></div></div>'+
   '<div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Material cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(materialCost)+'</td></tr></tfoot></table></div>'+
-  '<div class="card"><h3>Nut &amp; Bolt Requirement</h3><div class="metrics"><div class="metric"><span>BOLTS</span><strong>'+boltCount+' pcs</strong></div><div class="metric"><span>NUTS</span><strong>'+nutCount+' pcs</strong></div><div class="metric"><span>TOTAL HARDWARE SETS</span><strong>'+hardwareSets+'</strong></div></div><p class="note">Top shelf: 16 sets · Bottom shelf: 16 sets · Each additional shelf: 8 sets.</p></div>'+
+  '<div class="card"><h3>Nut &amp; Bolts</h3><div class="metrics"><div class="metric"><span>TOTAL NUT &amp; BOLTS</span><strong>'+nutBoltCount+' pcs</strong></div></div><p class="note">Top shelf: 16 pcs · Bottom shelf: 16 pcs · Each additional shelf: 8 pcs.</p></div>'+
   '<div class="card"><h3>GST Calculation</h3><div class="metrics"><div class="metric"><span>TOTAL BEFORE GST</span><strong>'+rs(materialCost)+'</strong></div><div class="metric"><span>CGST · 9%</span><strong>'+rs(cgst)+'</strong></div><div class="metric"><span>SGST · 9%</span><strong>'+rs(sgst)+'</strong></div><div class="metric"><span>TOTAL GST · 18%</span><strong>'+rs(gst)+'</strong></div><div class="metric"><span>GRAND TOTAL</span><strong>'+rs(grandTotal)+'</strong></div></div></div>'+
   '<p class="note">Material cost = total component weight × editable price per kg. GST is calculated at 18% (CGST 9% + SGST 9%) on material cost. Nut and bolt quantities are shown separately; their prices are not included.</p>';
 }
