@@ -108,10 +108,10 @@
 <div class="card"><h2>Support Configuration (Optional)</h2><div class="grid">
 <div class="field"><label>Include supports?</label><select id="asrSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div class="field" id="asrSupportLengthWrap"><label>Support size (automatic from shelf width)</label><input id="asrSupportLength" type="text" readonly value="3 ft"></div>
-<div class="field" id="asrSupportGaugeWrap"><label>Support gauge</label><select id="asrSupportGauge"><option value="24">24 Gauge</option><option value="22">22 Gauge</option><option value="20">20 Gauge</option><option value="18">18 Gauge</option></select></div>
-<div class="field hidden" id="asrSupportQtyWrap"><label>Number of supports</label><input id="asrSupportQty" type="number" min="0" value="0"></div>
+<div class="field" id="asrSupportGaugeWrap"><label>Support gauge (automatic from shelf gauge)</label><input id="asrSupportGauge" type="text" readonly value="24 Gauge"></div>
+<div class="field hidden" id="asrSupportQtyWrap"><label>Number of supports (automatic from shelf quantity)</label><input id="asrSupportQty" type="number" min="0" value="4" readonly></div>
 
-</div><p class="note">Support size automatically follows shelf width: 36-inch shelf = 3 ft support; 47-inch shelf = 4 ft support. Enter the support quantity. Unit weight comes from your Excel chart.</p></div>
+</div><p class="note">Support size follows shelf width, support gauge follows shelf gauge, and support quantity follows the number of shelves automatically.</p></div>
 <div class="card"><h2>Pricing</h2><div class="grid"><div class="field"><label>Price per kg (applies to all components)</label><input id="asrRate" type="number" min="0" step="0.01" value="0"></div></div><p class="note">One price per kg is applied to angle, shelves and supports.</p></div>
 <div class="actions" id="asrCalcActions"><button class="primary" id="asrCalculate" type="button">Calculate ASR Weight & Cost</button></div>
 <div class="card"><h2>Angle Slotted Rack Result</h2><div id="asrResult"><p class="note">Enter your prices and rack details, then calculate.</p></div></div>
@@ -579,6 +579,8 @@ function updateAsrSupportFields(){
 function updateAsrSupportSize(){
  const length=Number($('asrShelfWidth').value)===36?3:4;
  $('asrSupportLength').value=length+' ft';
+ $('asrSupportGauge').value=$('asrShelfGauge').value+' Gauge';
+ $('asrSupportQty').value=Math.max(0,Number($('asrShelfQty').value)||0);
  return String(length);
 }
 function calculateAsr(){
@@ -601,7 +603,9 @@ function calculateAsr(){
  $('asrResult').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><p class="note">One user-entered rate per kg is applied to all components. Material cost = total component weight × price per kg. GST, hardware and fabrication charges are not included.</p>';
 }
 $('asrSupportEnabled').addEventListener('change',updateAsrSupportFields);
-$('asrShelfWidth').addEventListener('change',()=>{updateAsrSupportSize();});
+$('asrShelfWidth').addEventListener('change',updateAsrSupportSize);
+$('asrShelfGauge').addEventListener('change',updateAsrSupportSize);
+$('asrShelfQty').addEventListener('input',updateAsrSupportSize);
 $('asrCalculate').addEventListener('click',calculateAsr);
 updateAsrSupportFields();
 
