@@ -34,6 +34,86 @@
  .metric strong{font-size:20px}
  .tabs button{font-size:12px;padding:11px}
 }
+
+/* ROYAL RACK · premium glass interface */
+:root{
+ --bg:#10141c;--panel:rgba(255,255,255,.075);--ink:#f4f6fa;--muted:#aab4c3;
+ --line:rgba(255,255,255,.14);--red:#e34b4b;--gold:#e8bd62;
+ color-scheme:dark;
+}
+html{min-height:100%;background:#10141c}
+body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(198,40,40,.24),transparent 38%),
+  radial-gradient(ellipse at 92% 18%,rgba(214,165,58,.16),transparent 34%),
+  linear-gradient(145deg,#10141c 0%,#171e2a 48%,#111722 100%);
+ background-attachment:fixed;color:var(--ink);
+}
+header{
+ background:rgba(12,16,23,.62);color:#fff;
+ border-bottom:1px solid rgba(232,189,98,.55);
+ box-shadow:0 12px 35px rgba(0,0,0,.18);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+header small{color:#f0c96e}
+header p{color:#c4ccd8}
+main>.card:first-child,.card{
+ background:rgba(255,255,255,.075);
+ border:1px solid rgba(255,255,255,.14);
+ box-shadow:0 12px 34px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.075);
+ backdrop-filter:blur(20px) saturate(145%);
+ -webkit-backdrop-filter:blur(20px) saturate(145%);
+}
+h1,h2,h3,h4{color:#f8f9fc}
+.note,.field label,.shelfrow b,.metric span{color:#aeb8c7}
+button{
+ color:#edf1f7;background:rgba(255,255,255,.10);
+ border:1px solid rgba(255,255,255,.13);
+ transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25)}
+button:active{transform:scale(.985)}
+button.active,button.primary,#installAppBtn{
+ color:#fff;background:linear-gradient(135deg,#c62828,#e04b43);
+ border:1px solid rgba(255,255,255,.2);
+ box-shadow:0 7px 20px rgba(198,40,40,.28),inset 0 1px 0 rgba(255,255,255,.2);
+}
+input,select,textarea{
+ color:#f7f8fb;background:rgba(10,15,23,.48);
+ border:1px solid rgba(255,255,255,.17);
+ box-shadow:inset 0 1px 4px rgba(0,0,0,.16);
+}
+input::placeholder{color:#8490a2}
+input:focus,select:focus,textarea:focus{
+ outline:none;border-color:rgba(232,189,98,.85);
+ box-shadow:0 0 0 3px rgba(232,189,98,.13),inset 0 1px 4px rgba(0,0,0,.12);
+}
+select option{color:#f7f8fb;background:#202938}
+.fixed-dimension{background:rgba(255,255,255,.07);color:#aeb8c7}
+.metric{
+ background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));
+ border:1px solid rgba(255,255,255,.13);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.metric strong{color:#fff}
+table{color:#e9edf4}
+th,td{border-bottom:1px solid rgba(255,255,255,.11)}
+thead{background:rgba(255,255,255,.09);color:#fff}
+tfoot{color:#fff}
+.multi-rack-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.14)}
+.danger{background:rgba(220,38,38,.18);color:#ffb4b4;border-color:rgba(248,113,113,.25)}
+.shelfrow,.multi-shelf-row{border-color:rgba(255,255,255,.12)}
+.footer{color:#9da8b8}
+#rackTypeSelect{border-color:rgba(232,189,98,.7)!important;background:rgba(10,15,23,.62)}
+#installAppBtn{background:linear-gradient(135deg,#c62828,#e04b43)!important}
+@media(max-width:700px){
+ body{background-attachment:scroll}
+ header{background:rgba(12,16,23,.78)}
+ main>.card:first-child{background:rgba(24,31,43,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+ .tabs button{border-radius:12px}
+ .card{box-shadow:0 8px 24px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.07)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <header><small>ROYAL RACK</small><h1>Product Weight & Cost Calculator</h1><p>Wall Mounted Rack · Standing Type Rack</p><button id="installAppBtn" type="button" style="display:none">Install Royal Rack App</button></header>
 <main><div class="card"><div class="field"><label for="rackTypeSelect" style="font-size:14px;color:#20232a">SELECT RACK TYPE</label><select id="rackTypeSelect" style="font-size:17px;font-weight:700;border:2px solid #c62828"><option value="wall">Wall Mounted Rack</option><option value="standing">Standing Type Rack</option><option value="gondola">Gondola Rack</option><option value="asr">Angle Slotted Rack (ASR)</option></select></div><div class="tabs" style="margin:12px 0 0"><button class="active" data-tab="wall">Wall Mounted Rack</button><button data-tab="standing">Standing Type Rack</button><button type="button" data-gondola-tab>Gondola Rack</button><button type="button" data-asr-tab>Angle Slotted Rack</button></div></div>
