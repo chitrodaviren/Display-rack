@@ -102,7 +102,7 @@
 <div class="field"><label>Shelf depth</label><select id="asrShelfDepth"><option value="12">12 inch</option><option value="15">15 inch</option><option value="18">18 inch</option><option value="23">23 inch</option></select></div>
 <div class="field"><label>Shelf gauge</label><select id="asrShelfGauge"><option value="24">24 Gauge</option><option value="22">22 Gauge</option><option value="20">20 Gauge</option><option value="18">18 Gauge</option></select></div>
 <div class="field"><label>Number of shelves</label><input id="asrShelfQty" type="number" min="0" step="1" value="4"></div>
-</div><p class="note">Shelf unit weights are taken from the updated Excel Weight Chart for the selected width, depth and gauge.</p></div>
+</div><p class="note">Shelf unit weights are taken from the updated Excel Weight Chart. Hardware rule: top shelf 16 nut-and-bolt sets, bottom shelf 16 sets, and each additional shelf 8 sets.</p></div>
 <div class="card"><h2>Support Configuration (Optional)</h2><div class="grid">
 <div class="field"><label>Include supports?</label><select id="asrSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div class="field" id="asrSupportLengthWrap"><label>Support size (automatic)</label><input id="asrSupportLength" type="text" readonly value="3 ft"></div>
@@ -613,8 +613,17 @@ function calculateAsr(){
   out.push({name:'Support · '+len+' ft · '+gauge+'G',qty,unit,weight:unit*qty});
  }
  out.forEach(x=>x.cost=x.weight*rate);
- const totalWeight=out.reduce((s,x)=>s+x.weight,0),totalCost=out.reduce((s,x)=>s+x.cost,0);
- $('asrResult').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Material cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><p class="note">Material cost = total component weight × editable price per kg. GST, hardware and fabrication charges are not included.</p>';
+ const totalWeight=out.reduce((s,x)=>s+x.weight,0),materialCost=out.reduce((s,x)=>s+x.cost,0);
+ // Top and bottom shelves: 16 bolt/nut sets each. Every additional shelf: 8 sets.
+ const hardwareSets=Math.min(shelfQty,2)*16+Math.max(0,shelfQty-2)*8;
+ const boltCount=hardwareSets,nutCount=hardwareSets;
+ const cgst=materialCost*0.09,sgst=materialCost*0.09,gst=cgst+sgst,grandTotal=materialCost+gst;
+ $('asrResult').innerHTML=
+  '<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>MATERIAL COST</span><strong>'+rs(materialCost)+'</strong></div><div class="metric"><span>GRAND TOTAL · WITH 18% GST</span><strong>'+rs(grandTotal)+'</strong></div></div>'+
+  '<div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Material cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(materialCost)+'</td></tr></tfoot></table></div>'+
+  '<div class="card"><h3>Nut &amp; Bolt Requirement</h3><div class="metrics"><div class="metric"><span>BOLTS</span><strong>'+boltCount+' pcs</strong></div><div class="metric"><span>NUTS</span><strong>'+nutCount+' pcs</strong></div><div class="metric"><span>TOTAL HARDWARE SETS</span><strong>'+hardwareSets+'</strong></div></div><p class="note">Top shelf: 16 sets · Bottom shelf: 16 sets · Each additional shelf: 8 sets.</p></div>'+
+  '<div class="card"><h3>GST Calculation</h3><div class="metrics"><div class="metric"><span>TOTAL BEFORE GST</span><strong>'+rs(materialCost)+'</strong></div><div class="metric"><span>CGST · 9%</span><strong>'+rs(cgst)+'</strong></div><div class="metric"><span>SGST · 9%</span><strong>'+rs(sgst)+'</strong></div><div class="metric"><span>TOTAL GST · 18%</span><strong>'+rs(gst)+'</strong></div><div class="metric"><span>GRAND TOTAL</span><strong>'+rs(grandTotal)+'</strong></div></div></div>'+
+  '<p class="note">Material cost = total component weight × editable price per kg. GST is calculated at 18% (CGST 9% + SGST 9%) on material cost. Nut and bolt quantities are shown separately; their prices are not included.</p>';
 }
 $('asrSupportEnabled').addEventListener('change',updateAsrSupportFields);
 $('asrShelfWidth').addEventListener('change',updateAsrSupportSize);
