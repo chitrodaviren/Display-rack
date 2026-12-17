@@ -92,29 +92,7 @@
 </div><p class="note">Total running feet = rack sections × rack length. Price per running foot = Gondola Rack cost before GST ÷ total running feet.</p></div>
 </section>
 <section id="asr" class="hidden">
-<div class="card"><h2>Angle Slotted Rack Configuration</h2><div class="grid">
-<div class="field"><label>Rack height</label><select id="asrHeight"><option value="6">6 ft</option><option value="6.5">6.5 ft</option><option value="7">7 ft</option><option value="8">8 ft</option></select></div>
-<div class="field"><label>Angle gauge</label><select id="asrAngleGauge"><option value="18">18 Gauge</option><option value="16">16 Gauge</option><option value="14">14 Gauge</option><option value="12">12 Gauge</option></select></div>
-<div class="field"><label>Number of angles</label><input id="asrAngleQty" type="number" min="0" value="4"></div>
-
-</div><p class="note">Angle unit weight is taken from your Excel chart and multiplied by the angle quantity.</p></div>
-<div class="card"><h2>Shelf Configuration</h2><div class="grid">
-<div class="field"><label>Shelf width</label><select id="asrShelfWidth"><option value="36">36 inch</option><option value="47">47 inch</option></select></div>
-<div class="field"><label>Shelf depth</label><select id="asrShelfDepth"><option value="12">12 inch</option><option value="15">15 inch</option><option value="18">18 inch</option><option value="23">23 inch</option></select></div>
-<div class="field"><label>Shelf gauge</label><select id="asrShelfGauge"><option value="24">24 Gauge</option><option value="22">22 Gauge</option><option value="20">20 Gauge</option><option value="18">18 Gauge</option></select></div>
-<div class="field"><label>Number of shelves</label><input id="asrShelfQty" type="number" min="0" value="4"></div>
-
-</div><p class="note">Shelf unit weight is taken from your Excel chart for the selected width, depth and gauge.</p></div>
-<div class="card"><h2>Support Configuration (Optional)</h2><div class="grid">
-<div class="field"><label>Include supports?</label><select id="asrSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div>
-<div class="field" id="asrSupportLengthWrap"><label>Support size (automatic from shelf width)</label><input id="asrSupportLength" type="text" readonly value="3 ft"></div>
-<div class="field" id="asrSupportGaugeWrap"><label>Support gauge (automatic from shelf gauge)</label><input id="asrSupportGauge" type="text" readonly value="24 Gauge"></div>
-<div class="field hidden" id="asrSupportQtyWrap"><label>Number of supports (automatic from shelf quantity)</label><input id="asrSupportQty" type="number" min="0" value="4" readonly></div>
-
-</div><p class="note">Support size follows shelf width, support gauge follows shelf gauge, and support quantity follows the number of shelves automatically.</p></div>
-<div class="card"><h2>Pricing</h2><div class="grid"><div class="field"><label>Price per kg (applies to all components)</label><input id="asrRate" type="number" min="0" step="0.01" value="0"></div></div><p class="note">One price per kg is applied to angle, shelves and supports.</p></div>
-<div class="actions" id="asrCalcActions"><button class="primary" id="asrCalculate" type="button">Calculate ASR Weight & Cost</button></div>
-<div class="card"><h2>Angle Slotted Rack Result</h2><div id="asrResult"><p class="note">Enter your prices and rack details, then calculate.</p></div></div>
+<div class="card"><h2>Angle Slotted Rack (ASR)</h2><p class="note">ASR category is reserved. The previous workbook data and calculations have been removed. Updated data will be added after you provide the corrected Excel file.</p></div>
 </section>
 <div class="actions" id="sharedCalcActions"><button class="primary" id="calc">Calculate Total Weight & Cost</button></div>
 <div class="card" id="sharedResultCard"><h2>Calculation result</h2><div id="result"><p class="note">Select product details and calculate.</p></div></div><div class="card" id="wallGstCard"><h2>GST Calculation · Wall Mounted Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="wallGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="wallCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="wallSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="wallGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Wall Mounted Rack total only.</p></div><div class="card hidden" id="standingGstCard"><h2>GST Calculation · Standing Type Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="standingGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="standingCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="standingSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="standingGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Standing Type Rack total only.</p></div><div class="card" id="sharedRunningFeetCard"><h2>Running feet price</h2><div class="grid"><div class="field"><label>Number of racks</label><input id="runRackQty" type="number" min="1" value="1" readonly></div><div class="field"><label>Rack length (ft)</label><input id="runRackLength" type="number" min="0.01" step="0.01" value="4" readonly></div><div class="field"><label>Total running feet</label><input id="runTotalFeet" readonly value="4.00 ft"></div><div class="field"><label>Price per running foot</label><input id="runPricePerFoot" readonly value="₹0.00"></div></div><p class="note">Running feet = number of racks × rack length. Price per running foot = total rack cost ÷ total running feet.</p></div><p class="footer">Royal Rack · Workbook-based component weights and rates</p></main>
@@ -564,49 +542,5 @@ $('gBackSides').addEventListener('change',updateGondolaAutoFields);
 $('gondola').querySelectorAll('select,input').forEach(el=>el.addEventListener('change',()=>{if($('gondolaModeSelect').value==='multiple'&&el.closest('#gondolaSingleFields')===null){invalidateMultiResult('g');return;}$('gondolaGstCard').classList.add('hidden');$('result').innerHTML='<p class="note">Calculate to update the Gondola Rack result.</p>';}));
 updateGondolaShelfUI();
 updateGondolaAutoFields();
-
-/* Angle Slotted Rack (ASR): isolated data and calculation, sourced from the user's workbook. */
-const ASR_DATA={
- angle:{6:{18:1.7,16:1.4,14:1.87,12:2.34},6.5:{18:1.27,16:1.53,14:2.04,12:2.5},7:{18:1.57,16:1.88,14:2.5,12:3.13},8:{18:1.78,16:2.14,14:2.85,12:3.57}},
- shelf:{36:{12:{24:2.15,22:2.87,20:3.5,18:4.43},15:{24:2.5,22:3.34,20:4.18,18:5.17},18:{24:2.83,22:3.6,20:4.72,18:5.85},23:{24:3.42,22:4.56,20:5.71,18:7}},47:{12:{24:2.8,22:3.74,20:4.69,18:5.86},15:{24:3.26,22:4.35,20:5.45,18:6.8},18:{24:3.66,22:4.91,20:6.15,18:7.64},23:{24:4.45,22:5.88,20:7.43,18:9.29}}},
- support:{3:{24:.506,22:.674,20:.843,18:1},4:{24:.667,22:.889,20:1.112,18:1.389}}
-};
-function updateAsrSupportFields(){
- const enabled=$('asrSupportEnabled').value==='yes';
- ['asrSupportQtyWrap','asrSupportLengthWrap','asrSupportGaugeWrap'].forEach(id=>$(id).classList.toggle('hidden',!enabled));
- updateAsrSupportSize();
-}
-function updateAsrSupportSize(){
- const length=Number($('asrShelfWidth').value)===36?3:4;
- $('asrSupportLength').value=length+' ft';
- $('asrSupportGauge').value=$('asrShelfGauge').value+' Gauge';
- $('asrSupportQty').value=Math.max(0,Number($('asrShelfQty').value)||0);
- return String(length);
-}
-function calculateAsr(){
- const height=$('asrHeight').value,angleGauge=$('asrAngleGauge').value;
- const angleQty=Math.max(0,Number($('asrAngleQty').value)||0);
- const shelfWidth=$('asrShelfWidth').value,shelfDepth=$('asrShelfDepth').value,shelfGauge=$('asrShelfGauge').value;
- const shelfQty=Math.max(0,Number($('asrShelfQty').value)||0);
- const rate=Math.max(0,Number($('asrRate').value)||0);
- const angleUnit=ASR_DATA.angle[height][angleGauge],shelfUnit=ASR_DATA.shelf[shelfWidth][shelfDepth][shelfGauge];
- const angleWeight=angleUnit*angleQty,shelfWeight=shelfUnit*shelfQty;
- const out=[
-  {name:'Angle · '+height+' ft · '+angleGauge+'G',qty:angleQty,unit:angleUnit,weight:angleWeight,cost:angleWeight*rate},
-  {name:'Shelf · '+shelfWidth+' × '+shelfDepth+' inch · '+shelfGauge+'G',qty:shelfQty,unit:shelfUnit,weight:shelfWeight,cost:shelfWeight*rate}
- ];
- if($('asrSupportEnabled').value==='yes'){
-  const len=updateAsrSupportSize(),gauge=$('asrSupportGauge').value,qty=Math.max(0,Number($('asrSupportQty').value)||0),unit=ASR_DATA.support[len][gauge],weight=unit*qty;
-  out.push({name:'Support · '+len+' ft · '+gauge+'G',qty,unit,weight,cost:weight*rate});
- }
- const totalWeight=out.reduce((s,x)=>s+x.weight,0),totalCost=out.reduce((s,x)=>s+x.cost,0);
- $('asrResult').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><p class="note">One user-entered rate per kg is applied to all components. Material cost = total component weight × price per kg. GST, hardware and fabrication charges are not included.</p>';
-}
-$('asrSupportEnabled').addEventListener('change',updateAsrSupportFields);
-$('asrShelfWidth').addEventListener('change',updateAsrSupportSize);
-$('asrShelfGauge').addEventListener('change',updateAsrSupportSize);
-$('asrShelfQty').addEventListener('input',updateAsrSupportSize);
-$('asrCalculate').addEventListener('click',calculateAsr);
-updateAsrSupportFields();
 
 </script></body></html>
