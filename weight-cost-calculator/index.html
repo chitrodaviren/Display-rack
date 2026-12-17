@@ -4,7 +4,7 @@
 :root{--bg:#f3f4f6;--panel:#fff;--ink:#191c22;--muted:#6b7280;--line:#e5e7eb;--red:#c62828;--gold:#d6a53a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}header{background:#17191d;color:white;padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:4px solid var(--gold)}header small{color:#e7c36e;letter-spacing:2px;font-weight:bold}h1{margin:4px 0;font-size:25px}header p{margin:0;color:#d1d5db}main{max-width:1050px;margin:22px auto;padding:0 16px 50px}.tabs,.actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:#e5e7eb;color:#20232a}.active,.primary{background:var(--red);color:white}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #1111}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin-bottom:5px}input,select{width:100%;min-width:0;border:1px solid #d1d5db;border-radius:8px;padding:10px;background:white;font:inherit}.fixed-dimension{background:#f3f4f6;cursor:not-allowed;user-select:none}.note{font-size:12px;color:var(--muted);margin-top:7px}.shelfrow{display:grid;grid-template-columns:50px repeat(4,minmax(0,1fr));gap:9px;align-items:end;border-top:1px solid var(--line);padding:10px 0}.shelfrow b{padding:10px 0;color:var(--muted)}.hidden{display:none!important}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#f8f8f9;border:1px solid var(--line);border-radius:12px;padding:15px}.metric span{display:block;color:var(--muted);font-size:12px;font-weight:bold}.metric strong{font-size:25px;display:block;margin-top:5px}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead{background:#f6f6f7}tfoot{font-weight:bold}.footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shelfrow{grid-template-columns:35px 1fr 1fr}.shelfrow .gauge,.shelfrow .bracket{grid-column:2/4}.metrics{grid-template-columns:1fr}h1{font-size:22px}}@media(max-width:390px){.grid{grid-template-columns:1fr}.shelfrow{grid-template-columns:28px 1fr}.shelfrow .gauge{grid-column:2}}
 .multi-rack-card{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;background:#fafafa}.multi-rack-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.multi-rack-head h3{margin:0;font-size:16px}.multi-shelf-row{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr));gap:9px;align-items:end;border-top:1px solid var(--line);padding:9px 0}.danger{background:#fee2e2;color:#991b1b}@media(max-width:700px){.multi-shelf-row{grid-template-columns:30px 1fr 1fr}.multi-shelf-row .field:last-child{grid-column:2/4}}</style></head><body>
 <header><small>ROYAL RACK</small><h1>Product Weight & Cost Calculator</h1><p>Wall Mounted Rack · Standing Type Rack</p></header>
-<main><div class="card"><div class="field"><label for="rackTypeSelect" style="font-size:14px;color:#20232a">SELECT RACK TYPE</label><select id="rackTypeSelect" style="font-size:17px;font-weight:700;border:2px solid #c62828"><option value="wall">Wall Mounted Rack</option><option value="standing">Standing Type Rack</option><option value="gondola">Gondola Rack</option></select></div><div class="tabs" style="margin:12px 0 0"><button class="active" data-tab="wall">Wall Mounted Rack</button><button data-tab="standing">Standing Type Rack</button><button type="button" data-gondola-tab>Gondola Rack</button></div></div>
+<main><div class="card"><div class="field"><label for="rackTypeSelect" style="font-size:14px;color:#20232a">SELECT RACK TYPE</label><select id="rackTypeSelect" style="font-size:17px;font-weight:700;border:2px solid #c62828"><option value="wall">Wall Mounted Rack</option><option value="standing">Standing Type Rack</option><option value="gondola">Gondola Rack</option><option value="asr">Angle Slotted Rack (ASR)</option></select></div><div class="tabs" style="margin:12px 0 0"><button class="active" data-tab="wall">Wall Mounted Rack</button><button data-tab="standing">Standing Type Rack</button><button type="button" data-gondola-tab>Gondola Rack</button><button type="button" data-asr-tab>Angle Slotted Rack</button></div></div>
 <section id="wall">
 <div class="card"><h2>Calculation mode</h2><div class="field" style="max-width:320px"><label>Choose calculation method</label><select id="wallModeSelect"><option value="single">Single Rack Calculation</option><option value="multiple">Multiple Rack Calculation</option></select></div><p class="note">Multiple mode lets you calculate different rack lengths and quantities together in one installation.</p></div>
 <div id="wallMultiFields" class="hidden">
@@ -90,6 +90,30 @@
 <div class="field"><label>Total running feet</label><input id="gRunTotalFeet" readonly value="3.92 ft"></div>
 <div class="field"><label>Price per running foot</label><input id="gRunPricePerFoot" readonly value="₹0.00"></div>
 </div><p class="note">Total running feet = rack sections × rack length. Price per running foot = Gondola Rack cost before GST ÷ total running feet.</p></div>
+</section>
+<section id="asr" class="hidden">
+<div class="card"><h2>Angle Slotted Rack Configuration</h2><div class="grid">
+<div class="field"><label>Rack height</label><select id="asrHeight"><option value="6">6 ft</option><option value="6.5">6.5 ft</option><option value="7">7 ft</option><option value="8">8 ft</option></select></div>
+<div class="field"><label>Angle gauge</label><select id="asrAngleGauge"><option value="18">18 Gauge</option><option value="16">16 Gauge</option><option value="14">14 Gauge</option><option value="12">12 Gauge</option></select></div>
+<div class="field"><label>Number of angles</label><input id="asrAngleQty" type="number" min="0" value="4"></div>
+<div class="field"><label>Angle unit price (₹ / kg)</label><input id="asrAngleRate" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="note">Angle unit weight is taken from your Excel chart and multiplied by the angle quantity.</p></div>
+<div class="card"><h2>Shelf Configuration</h2><div class="grid">
+<div class="field"><label>Shelf width</label><select id="asrShelfWidth"><option value="36">36 inch</option><option value="47">47 inch</option></select></div>
+<div class="field"><label>Shelf depth</label><select id="asrShelfDepth"><option value="12">12 inch</option><option value="15">15 inch</option><option value="18">18 inch</option><option value="23">23 inch</option></select></div>
+<div class="field"><label>Shelf gauge</label><select id="asrShelfGauge"><option value="24">24 Gauge</option><option value="22">22 Gauge</option><option value="20">20 Gauge</option><option value="18">18 Gauge</option></select></div>
+<div class="field"><label>Number of shelves</label><input id="asrShelfQty" type="number" min="0" value="4"></div>
+<div class="field"><label>Shelf unit price (₹ / kg)</label><input id="asrShelfRate" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="note">Shelf unit weight is taken from your Excel chart for the selected width, depth and gauge.</p></div>
+<div class="card"><h2>Support Configuration (Optional)</h2><div class="grid">
+<div class="field"><label>Include supports?</label><select id="asrSupportEnabled"><option value="no">No</option><option value="yes">Yes</option></select></div>
+<div class="field" id="asrSupportLengthWrap"><label>Support length</label><select id="asrSupportLength"><option value="3">3 ft</option><option value="4">4 ft</option></select></div>
+<div class="field" id="asrSupportGaugeWrap"><label>Support gauge</label><select id="asrSupportGauge"><option value="24">24 Gauge</option><option value="22">22 Gauge</option><option value="20">20 Gauge</option><option value="18">18 Gauge</option></select></div>
+<div class="field hidden" id="asrSupportQtyWrap"><label>Number of supports</label><input id="asrSupportQty" type="number" min="0" value="0"></div>
+<div class="field hidden" id="asrSupportRateWrap"><label>Support unit price (₹ / kg)</label><input id="asrSupportRate" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="note">Support quantity and support price are entered by you. The support unit weight comes from your Excel chart.</p></div>
+<div class="actions" id="asrCalcActions"><button class="primary" id="asrCalculate" type="button">Calculate ASR Weight & Cost</button></div>
+<div class="card"><h2>Angle Slotted Rack Result</h2><div id="asrResult"><p class="note">Enter your prices and rack details, then calculate.</p></div></div>
 </section>
 <div class="actions" id="sharedCalcActions"><button class="primary" id="calc">Calculate Total Weight & Cost</button></div>
 <div class="card"><h2>Calculation result</h2><div id="result"><p class="note">Select product details and calculate.</p></div></div><div class="card" id="wallGstCard"><h2>GST Calculation · Wall Mounted Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="wallGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="wallCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="wallSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="wallGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Wall Mounted Rack total only.</p></div><div class="card hidden" id="standingGstCard"><h2>GST Calculation · Standing Type Rack</h2><div class="metrics"><div class="metric"><span>TOTAL (BEFORE GST)</span><strong id="standingGstBase">₹0.00</strong></div><div class="metric"><span>CGST · 9%</span><strong id="standingCgst">₹0.00</strong></div><div class="metric"><span>SGST · 9%</span><strong id="standingSgst">₹0.00</strong></div><div class="metric"><span>GRAND TOTAL · INCLUDING 18% GST</span><strong id="standingGrandTotal">₹0.00</strong></div></div><p class="note">Grand Total = Total + CGST (9%) + SGST (9%). GST is calculated on the Standing Type Rack total only.</p></div><div class="card" id="sharedRunningFeetCard"><h2>Running feet price</h2><div class="grid"><div class="field"><label>Number of racks</label><input id="runRackQty" type="number" min="1" value="1" readonly></div><div class="field"><label>Rack length (ft)</label><input id="runRackLength" type="number" min="0.01" step="0.01" value="4" readonly></div><div class="field"><label>Total running feet</label><input id="runTotalFeet" readonly value="4.00 ft"></div><div class="field"><label>Price per running foot</label><input id="runPricePerFoot" readonly value="₹0.00"></div></div><p class="note">Running feet = number of racks × rack length. Price per running foot = total rack cost ÷ total running feet.</p></div><p class="footer">Royal Rack · Workbook-based component weights and rates</p></main>
@@ -511,19 +535,22 @@ $('gRunTotalFeet').value=feet.toFixed(2)+' ft';$('gRunPricePerFoot').value=feet>
 $('result').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL RACK WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL RACK COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+(x.detail?'<div class="note">'+x.detail+'</div>':'')+'</td><td>'+x.qty+'</td><td>'+fmt(x.uw)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.price)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div>';
 }
 function showCalculatorCategory(type){
-const gondola=type==='gondola';
+const gondola=type==='gondola',asr=type==='asr';
 $('gondola').classList.toggle('hidden',!gondola);
-$('sharedCalcActions').classList.toggle('hidden',gondola);
-$('sharedRunningFeetCard').classList.toggle('hidden',gondola);
+$('asr').classList.toggle('hidden',!asr);
+$('sharedCalcActions').classList.toggle('hidden',gondola||asr);
+$('sharedRunningFeetCard').classList.toggle('hidden',gondola||asr);
 $('gondolaCalcActions').classList.toggle('hidden',!gondola);
 $('gondolaRunningFeetCard').classList.toggle('hidden',!gondola);
 $('gondolaGstCard').classList.add('hidden');
 document.querySelector('[data-gondola-tab]').classList.toggle('active',gondola);
-if(gondola){$('wallGstCard').classList.add('hidden');$('standingGstCard').classList.add('hidden');}
+document.querySelector('[data-asr-tab]').classList.toggle('active',asr);
+if(gondola||asr){$('wallGstCard').classList.add('hidden');$('standingGstCard').classList.add('hidden');}
 }
 $('rackTypeSelect').addEventListener('change',()=>showCalculatorCategory($('rackTypeSelect').value));
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>showCalculatorCategory(btn.dataset.tab)));
 document.querySelector('[data-gondola-tab]').addEventListener('click',()=>{$('rackTypeSelect').value='gondola';$('rackTypeSelect').dispatchEvent(new Event('change'));$('result').innerHTML='<p class="note">Select Gondola Rack details and calculate.</p>';});
+document.querySelector('[data-asr-tab]').addEventListener('click',()=>{$('rackTypeSelect').value='asr';$('rackTypeSelect').dispatchEvent(new Event('change'));});
 $('gondolaCalc').addEventListener('click',()=>{if($('gondolaModeSelect').value==='multiple')calculateGondolaMultiple();else calculateGondola()});
 $('gShelfCount').addEventListener('input',updateGondolaShelfUI);
 $('gShelfMode').addEventListener('change',updateGondolaShelfUI);
@@ -535,5 +562,39 @@ $('gBackSides').addEventListener('change',updateGondolaAutoFields);
 $('gondola').querySelectorAll('select,input').forEach(el=>el.addEventListener('change',()=>{if($('gondolaModeSelect').value==='multiple'&&el.closest('#gondolaSingleFields')===null){invalidateMultiResult('g');return;}$('gondolaGstCard').classList.add('hidden');$('result').innerHTML='<p class="note">Calculate to update the Gondola Rack result.</p>';}));
 updateGondolaShelfUI();
 updateGondolaAutoFields();
+
+/* Angle Slotted Rack (ASR): isolated data and calculation, sourced from the user's workbook. */
+const ASR_DATA={
+ angle:{6:{18:1.7,16:1.4,14:1.87,12:2.34},6.5:{18:1.27,16:1.53,14:2.04,12:2.5},7:{18:1.57,16:1.88,14:2.5,12:3.13},8:{18:1.78,16:2.14,14:2.85,12:3.57}},
+ shelf:{36:{12:{24:2.15,22:2.87,20:3.5,18:4.43},15:{24:2.5,22:3.34,20:4.18,18:5.17},18:{24:2.83,22:3.6,20:4.72,18:5.85},23:{24:3.42,22:4.56,20:5.71,18:7}},47:{12:{24:2.8,22:3.74,20:4.69,18:5.86},15:{24:3.26,22:4.35,20:5.45,18:6.8},18:{24:3.66,22:4.91,20:6.15,18:7.64},23:{24:4.45,22:5.88,20:7.43,18:9.29}}},
+ support:{3:{24:.506,22:.674,20:.843,18:1},4:{24:.667,22:.889,20:1.112,18:1.389}}
+};
+function updateAsrSupportFields(){
+ const enabled=$('asrSupportEnabled').value==='yes';
+ ['asrSupportQtyWrap','asrSupportRateWrap'].forEach(id=>$(id).classList.toggle('hidden',!enabled));
+ ['asrSupportLengthWrap','asrSupportGaugeWrap'].forEach(id=>$(id).classList.toggle('hidden',!enabled));
+}
+function calculateAsr(){
+ const height=$('asrHeight').value,angleGauge=$('asrAngleGauge').value;
+ const angleQty=Math.max(0,Number($('asrAngleQty').value)||0);
+ const shelfWidth=$('asrShelfWidth').value,shelfDepth=$('asrShelfDepth').value,shelfGauge=$('asrShelfGauge').value;
+ const shelfQty=Math.max(0,Number($('asrShelfQty').value)||0);
+ const angleUnit=ASR_DATA.angle[height][angleGauge],shelfUnit=ASR_DATA.shelf[shelfWidth][shelfDepth][shelfGauge];
+ const angleWeight=angleUnit*angleQty,shelfWeight=shelfUnit*shelfQty;
+ const angleRate=Math.max(0,Number($('asrAngleRate').value)||0),shelfRate=Math.max(0,Number($('asrShelfRate').value)||0);
+ const out=[
+  {name:'Angle · '+height+' ft · '+angleGauge+'G',qty:angleQty,unit:angleUnit,weight:angleWeight,rate:angleRate,cost:angleWeight*angleRate},
+  {name:'Shelf · '+shelfWidth+' × '+shelfDepth+' inch · '+shelfGauge+'G',qty:shelfQty,unit:shelfUnit,weight:shelfWeight,rate:shelfRate,cost:shelfWeight*shelfRate}
+ ];
+ if($('asrSupportEnabled').value==='yes'){
+  const len=$('asrSupportLength').value,gauge=$('asrSupportGauge').value,qty=Math.max(0,Number($('asrSupportQty').value)||0),unit=ASR_DATA.support[len][gauge],rate=Math.max(0,Number($('asrSupportRate').value)||0),weight=unit*qty;
+  out.push({name:'Support · '+len+' ft · '+gauge+'G',qty,unit,weight,rate,cost:weight*rate});
+ }
+ const totalWeight=out.reduce((s,x)=>s+x.weight,0),totalCost=out.reduce((s,x)=>s+x.cost,0);
+ $('asrResult').innerHTML='<div class="metrics"><div class="metric"><span>TOTAL ASR WEIGHT</span><strong>'+fmt(totalWeight)+' kg</strong></div><div class="metric"><span>TOTAL MATERIAL COST</span><strong>'+rs(totalCost)+'</strong></div></div><div style="overflow-x:auto"><table><thead><tr><th>Component</th><th>Qty</th><th>Unit weight</th><th>Total weight</th><th>Rate / kg</th><th>Total cost</th></tr></thead><tbody>'+out.map(x=>'<tr><td>'+x.name+'</td><td>'+x.qty+'</td><td>'+fmt(x.unit)+' kg</td><td>'+fmt(x.weight)+' kg</td><td>'+rs(x.rate)+'</td><td>'+rs(x.cost)+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td>'+fmt(totalWeight)+' kg</td><td>—</td><td>'+rs(totalCost)+'</td></tr></tfoot></table></div><p class="note">Material cost = component weight × user-entered rate per kg. Prices are not preset. GST, hardware and fabrication charges are not included.</p>';
+}
+$('asrSupportEnabled').addEventListener('change',updateAsrSupportFields);
+$('asrCalculate').addEventListener('click',calculateAsr);
+updateAsrSupportFields();
 
 </script></body></html>
