@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="104" fill="#17191d"/>
+<path d="M112 370 256 92l144 278h-72l-72-140-72 140z" fill="#d6a53a"/>
+<path d="M181 304h150l35 66H146z" fill="#c62828"/>
+<path d="M207 340h98" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" letter-spacing="5" fill="#fff">ROYAL</text>
+</svg>
